@@ -454,6 +454,36 @@ export function getAdminOrders(
   });
 }
 
+/** 后台订单详情响应。 */
+export interface AdminOrderDetail {
+  id: number;
+  order_no: string;
+  amount: number;
+  status: string;
+  status_label: string;
+  product_name: string;
+  product_cover?: string;
+  product_nature?: string;
+  product_snapshot?: Record<string, unknown>;
+  user_id: number;
+  user_name?: string;
+  user_email?: string;
+  user_phone?: string;
+  tracking_no?: string;
+  express_company?: string;
+  shipped_at?: string;
+  paid_at?: string;
+  created_at?: string;
+}
+
+/** 后台订单详情。 */
+export function getAdminOrderDetail(orderId: number): Promise<AdminOrderDetail> {
+  return request<AdminOrderDetail>(`/v1/admin/orders/${orderId}`, {
+    method: "GET",
+    auth: true,
+  });
+}
+
 /** 实物订单发货（tracking_no 幂等）。 */
 export function shipAdminOrder(
   orderId: number,

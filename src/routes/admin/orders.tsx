@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Truck } from "lucide-react";
+import { Truck, Eye } from "lucide-react";
 import { AdminPageLayout } from "@/config/components/admin/AdminPageLayout";
 import { DataTable, type DataTableColumn } from "@/config/components/admin/DataTable";
 import { Pagination } from "@/config/components/admin/Pagination";
@@ -18,11 +18,13 @@ import {
   orderStatusLabel,
 } from "@/features/admin/ship-order-dialog";
 import { TrackingDialog } from "@/features/admin/tracking-dialog";
+import { OrderDetailDialog } from "@/features/admin/order-detail-dialog";
 
 function OrdersPage() {
   const [page, setPage] = useState(1);
   const [shippingOrder, setShippingOrder] = useState<AdminOrderItem | null>(null);
   const [trackingOrder, setTrackingOrder] = useState<AdminOrderItem | null>(null);
+  const [detailOrderId, setDetailOrderId] = useState<number | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-orders", page],
@@ -56,26 +58,28 @@ function OrdersPage() {
       key: "actions",
       header: "操作",
       cell: (row) => {
-        if (row.nature === "virtual") {
-          return <span className="text-xs text-slate-500">已自动交付</span>;
-        }
-        if (row.status === "pending_shipment") {
-          return (
-            <Button variant="outline" size="sm" onClick={() => setShippingOrder(row)}>
-              <Truck className="mr-1 h-3 w-3" />
-              发货
+        return (
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={() => setDetailOrderId(row.id)}>
+              <Eye className="h-3 w-3" />
             </Button>
-          );
-        }
-        if (row.tracking_no) {
-          return (
-            <Button variant="outline" size="sm" onClick={() => setTrackingOrder(row)}>
-              <Truck className="mr-1 h-3 w-3" />
-              查看物流
-            </Button>
-          );
-        }
-        return <span className="text-xs text-slate-600">-</span>;
+            {row.nature === "virtual" ? (
+              <span className="text-xs text-slate-500">已自动交付</span>
+            ) : row.status === "pending_shipment" ? (
+              <Button variant="outline" size="sm" onClick={() => setShippingOrder(row)}>
+                <Truck className="mr-1 h-3 w-3" />
+                发货
+              </Button>
+            ) : row.tracking_no ? (
+              <Button variant="outline" size="sm" onClick={() => setTrackingOrder(row)}>
+                <Truck className="mr-1 h-3 w-3" />
+                物流
+              </Button>
+            ) : (
+              <span className="text-xs text-slate-600">-</span>
+            )}
+          </div>
+        );
       },
     },
   ];
@@ -110,6 +114,14 @@ function OrdersPage() {
         open={trackingOrder !== null}
         onOpenChange={(open) => {
           if (!open) setTrackingOrder(null);
+        }}
+      />
+
+      <OrderDetailDialog
+        orderId={detailOrderId}
+        open={detailOrderId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDetailOrderId(null);
         }}
       />
     </AdminPageLayout>

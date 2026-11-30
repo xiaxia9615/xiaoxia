@@ -73,6 +73,9 @@ Route::prefix('v1')->group(function (): void {
     Route::get('products/categories', [ProductController::class, 'categories']);
     Route::get('products/categories/tree', [CategoryController::class, 'tree']);
 
+    // Comment（评论 — 公开可读）
+    Route::get('comments/index', [CommentController::class, 'index']);
+
     // Security
     Route::get('security/publickey', function () {
         return response()->json(['code' => 0, 'msg' => 'ok', 'data' => []]);
@@ -87,9 +90,6 @@ Route::prefix('v1')->group(function (): void {
 // ===== 需登录路由 =====
 
 Route::middleware('uid.auth')->prefix('v1')->group(function (): void {
-    // Comment（评论）
-    Route::get('comments/index', [CommentController::class, 'index']);
-
     // Cart（购物车）
     Route::get('cart/index', [CartController::class, 'index']);
     Route::post('cart/save', [CartController::class, 'save']);
@@ -141,6 +141,7 @@ Route::middleware('uid.auth')->prefix('v1')->group(function (): void {
     // Admin（管理员接口，仅管理员可用：admin 中间件校验 is_admin）
     Route::middleware('admin')->group(function (): void {
         Route::get('admin/orders', [AdminOrderController::class, 'apiIndex']);
+        Route::get('admin/orders/{id}', [AdminOrderController::class, 'apiShow'])->whereNumber('id');
         Route::post('admin/orders/{id}/ship', [AdminOrderController::class, 'apiShip'])->whereNumber('id');
         Route::get('admin/orders/{id}/tracking', [AdminOrderController::class, 'apiTracking'])->whereNumber('id');
         Route::get('admin/dashboard/stats', [AdminDashboardController::class, 'apiStats']);

@@ -65,7 +65,7 @@ export function toProduct(dto: GoodsDto): Product {
     description: dto.sub_title || dto.name,
     detail: dto.content || dto.sub_title || dto.name,
     tags: Array.isArray(dto.specs) ? dto.specs.map((s) => String(s)) : [],
-    image: resolveImageUrl(dto.cover) ?? "",
+    image: resolveImageUrl(dto.cover) ?? "/images/products/placeholder.svg",
     images: dto.images && dto.images.length > 0 ? dto.images.map(resolveImageUrl).filter((url): url is string => url != null) : undefined,
     featured: Boolean(dto.is_recommend),
   };
@@ -183,7 +183,7 @@ export async function setFavorite(goodsId: number, favor: boolean): Promise<bool
     await request<Record<string, unknown>>(favor ? "/favor/save" : "/favor/delete", {
       auth: true,
       method: "POST",
-      body: { goods_id: goodsId },
+      body: { product_id: goodsId },
     });
     return true;
   } catch {
@@ -229,8 +229,7 @@ export function toComment(dto: CommentDto): CommentItem {
 export async function fetchComments(goodsId: number): Promise<CommentItem[]> {
   try {
     const data = await request<{ data?: CommentDto[] }>("/comments/index", {
-      auth: true,
-      params: { goods_id: goodsId },
+      params: { product_id: goodsId },
     });
     return (data.data ?? []).map(toComment);
   } catch {

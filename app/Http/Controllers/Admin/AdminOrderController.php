@@ -57,6 +57,53 @@ class AdminOrderController extends Controller
     }
 
     /**
+     * 订单详情（JSON API，供 React SPA Admin 后台使用）。
+     *
+     * 返回订单完整信息：买家、商品快照、物流、支付与状态。
+     */
+    public function apiShow(int $id)
+    {
+        $order = Order::query()
+            ->with(['user:id,name,email,phone', 'product:id,name,cover,price,nature'])
+            ->find($id);
+
+        if (! $order) {
+            return response()->json([
+                'code' => 1,
+                'msg' => '订单不存在',
+                'data' => null,
+            ], 404);
+        }
+
+        $snapshot = $order->product_snapshot ?? [];
+
+        return response()->json([
+            'code' => 0,
+            'msg' => 'ok',
+            'data' => [
+                'id' => $order->id,
+                'order_no' => $order->order_no,
+                'amount' => $order->amount,
+                'status' => $order->status->value,
+                'status_label' => $order->status->label(),
+                'product_name' => $order->product_name,
+                'product_cover' => $order->product?->cover,
+                'product_nature' => $order->product?->nature,
+                'product_snapshot' => $snapshot,
+                'user_id' => $order->user_id,
+                'user_name' => $order->user?->name,
+                'user_email' => $order->user?->email,
+                'user_phone' => $order->user?->phone,
+                'tracking_no' => $order->tracking_no,
+                'express_company' => $order->express_company,
+                'shipped_at' => $order->shipped_at?->toDateTimeString(),
+                'paid_at' => $order->paid_at?->toDateTimeString(),
+                'created_at' => $order->created_at?->toDateTimeString(),
+            ],
+        ]);
+    }
+
+    /**
      * 实物订单发货（JSON API，供 React SPA Admin 后台使用）。
      *
      * 1. 仅待发货（pending_shipment）订单可发货；
@@ -70,6 +117,7 @@ class AdminOrderController extends Controller
             'express_company' => 'required|string|max:32',
         ]);
 
+        try {
         $order = DB::transaction(function () use ($data, $id, $auditService, $request): Order {
             /** @var Order|null $order */
             $order = Order::query()
@@ -86,8 +134,9 @@ class AdminOrderController extends Controller
                 return $order;
             }
 
-            if ($order->status !== OrderStatus::PendingShipment) {
-                throw new RuntimeException('当前订单状态不可发货');
+            // 允许已支付(paid)或待发货(pending_shipment)的实物订单发货
+            if (! in_array($order->status, [OrderStatus::Paid, OrderStatus::PendingShipment], true)) {
+                throw new RuntimeException('当前订单状态不可发货，仅已支付或待发货订单可发货');
             }
 
             $order->tracking_no = $data['tracking_no'];
@@ -106,6 +155,13 @@ class AdminOrderController extends Controller
 
             return $order;
         });
+        } catch (RuntimeException $e) {
+            return response()->json([
+                'code' => 1,
+                'msg' => $e->getMessage(),
+                'data' => null,
+            ], 400);
+        }
 
         return response()->json([
             'code' => 0,
