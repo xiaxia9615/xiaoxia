@@ -14,9 +14,9 @@ final class CommentTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_cannot_access_comments(): void
+    public function test_guest_can_access_comments(): void
     {
-        $this->getJson('/api/v1/comments/index?product_id=1')->assertUnauthorized();
+        $this->getJson('/api/v1/comments/index?product_id=1')->assertOk()->assertJsonPath('code', 0);
     }
 
     public function test_user_can_view_comments_for_product(): void
