@@ -118,43 +118,43 @@ class AdminOrderController extends Controller
         ]);
 
         try {
-        $order = DB::transaction(function () use ($data, $id, $auditService, $request): Order {
-            /** @var Order|null $order */
-            $order = Order::query()
-                ->where('id', $id)
-                ->lockForUpdate()
-                ->first();
+            $order = DB::transaction(function () use ($data, $id, $auditService, $request): Order {
+                /** @var Order|null $order */
+                $order = Order::query()
+                    ->where('id', $id)
+                    ->lockForUpdate()
+                    ->first();
 
-            if (! $order) {
-                throw new RuntimeException('订单不存在');
-            }
+                if (! $order) {
+                    throw new RuntimeException('订单不存在');
+                }
 
-            // 幂等：已发货订单直接返回，严禁重复发货
-            if ($order->status === OrderStatus::Completed && $order->tracking_no !== null) {
+                // 幂等：已发货订单直接返回，严禁重复发货
+                if ($order->status === OrderStatus::Completed && $order->tracking_no !== null) {
+                    return $order;
+                }
+
+                // 允许已支付(paid)或待发货(pending_shipment)的实物订单发货
+                if (! in_array($order->status, [OrderStatus::Paid, OrderStatus::PendingShipment], true)) {
+                    throw new RuntimeException('当前订单状态不可发货，仅已支付或待发货订单可发货');
+                }
+
+                $order->tracking_no = $data['tracking_no'];
+                $order->express_company = $data['express_company'];
+                $order->shipped_at = now();
+                $order->status = OrderStatus::Completed;
+                $order->save();
+
+                $auditService->log(
+                    (int) $request->user()->id,
+                    'admin.order.ship',
+                    'order',
+                    $order->id,
+                    ['order_no' => $order->order_no, 'tracking_no' => $order->tracking_no, 'express_company' => $order->express_company],
+                );
+
                 return $order;
-            }
-
-            // 允许已支付(paid)或待发货(pending_shipment)的实物订单发货
-            if (! in_array($order->status, [OrderStatus::Paid, OrderStatus::PendingShipment], true)) {
-                throw new RuntimeException('当前订单状态不可发货，仅已支付或待发货订单可发货');
-            }
-
-            $order->tracking_no = $data['tracking_no'];
-            $order->express_company = $data['express_company'];
-            $order->shipped_at = now();
-            $order->status = OrderStatus::Completed;
-            $order->save();
-
-            $auditService->log(
-                (int) $request->user()->id,
-                'admin.order.ship',
-                'order',
-                $order->id,
-                ['order_no' => $order->order_no, 'tracking_no' => $order->tracking_no, 'express_company' => $order->express_company],
-            );
-
-            return $order;
-        });
+            });
         } catch (RuntimeException $e) {
             return response()->json([
                 'code' => 1,
