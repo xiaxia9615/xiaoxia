@@ -65,8 +65,8 @@ export function toProduct(dto: GoodsDto): Product {
     description: dto.sub_title || dto.name,
     detail: dto.content || dto.sub_title || dto.name,
     tags: Array.isArray(dto.specs) ? dto.specs.map((s) => String(s)) : [],
-    image: resolveImageUrl(dto.cover),
-    images: dto.images && dto.images.length > 0 ? dto.images.map(resolveImageUrl) : undefined,
+    image: resolveImageUrl(dto.cover) ?? "",
+    images: dto.images && dto.images.length > 0 ? dto.images.map(resolveImageUrl).filter((url): url is string => url != null) : undefined,
     featured: Boolean(dto.is_recommend),
   };
 }
@@ -221,7 +221,7 @@ export function toComment(dto: CommentDto): CommentItem {
     avatar: resolveImageUrl(dto.avatar),
     content: dto.content ?? dto.reply ?? "",
     score: dto.score,
-    images: Array.isArray(dto.images) ? dto.images.map(resolveImageUrl) : undefined,
+    images: Array.isArray(dto.images) ? dto.images.map(resolveImageUrl).filter((url): url is string => url != null) : undefined,
     add_time: dto.add_time,
   };
 }
