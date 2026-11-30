@@ -1,4 +1,5 @@
 import { request } from "./request";
+import { resolveImageUrl } from "@/lib/utils";
 
 /** 结算预览条目。 */
 export interface CheckoutItem {
@@ -58,7 +59,7 @@ export async function fetchCheckout(input: {
     items: (data.items ?? []).map((it) => ({
       goods_id: Number(it.goods_id ?? 0),
       name: String(it.name ?? it.goods_name ?? ""),
-      image: String(it.image ?? ""),
+      image: resolveImageUrl(it.image) ?? "",
       spec_text: typeof it.spec_text === "string" ? it.spec_text : undefined,
       price: Number(it.price ?? 0),
       original_price: Number(it.original_price ?? it.price ?? 0),
@@ -86,16 +87,34 @@ export async function buyAdd(input:
     payment_id: input.paymentId ?? 0,
   };
   if (input.buyType === "cart") {
-    // 后端 buyAdd 只接受 product_id（单品下单），取第一个商品
-    body.product_id = input.ids[0] ?? 0;
+    // 后端 buyAdd 只接受单个 product_id，多件商品需循环下单
+    const orderIds: number[] = [];
+    let lastOrderSn = "";
+    for (const id of input.ids) {
+      const res = await request<BuyAddData>("/buy/add", {
+        method: "POST",
+        auth: true,
+        body: {
+          ...body,
+          product_id: id,
+        },
+      });
+      orderIds.push(...res.order_ids);
+      lastOrderSn = res.order_sn;
+    }
+    return {
+      order_ids: orderIds,
+      payment_id: input.paymentId ?? 0,
+      order_sn: lastOrderSn,
+    };
   } else {
     body.product_id = input.goodsData[0]?.goods_id ?? 0;
+    return request<BuyAddData>("/buy/add", {
+      method: "POST",
+      auth: true,
+      body,
+    });
   }
-  return request<BuyAddData>("/buy/add", {
-    method: "POST",
-    auth: true,
-    body,
-  });
 }
 
 /** 发起支付返回（pay/submit）。 */

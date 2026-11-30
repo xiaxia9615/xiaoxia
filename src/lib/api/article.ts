@@ -1,4 +1,5 @@
 import { degrade, num, request } from "./request";
+import { resolveImageUrl } from "@/lib/utils";
 
 /** 文章 DTO（显式契约声明）。 */
 export interface ArticleDto {
@@ -39,7 +40,7 @@ export function toArticle(dto: ArticleDto): Article {
   return {
     id: num(dto.id),
     title: dto.title ?? "",
-    cover: dto.cover,
+    cover: resolveImageUrl(dto.cover),
     summary: dto.summary,
     content: dto.content,
     author: dto.author,

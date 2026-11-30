@@ -1,4 +1,5 @@
 import { fmtTime, num, request } from "./request";
+import { resolveImageUrl } from "@/lib/utils";
 import type { paths } from "./schema";
 
 /** 后端订单列表 DTO（显式契约声明）。 */
@@ -42,7 +43,7 @@ export function toOrderItem(dto: OrderDto): OrderItem {
     id: num(dto.id),
     order_sn: dto.order_sn,
     goods_name: first?.name ?? dto.goods_name,
-    goods_image: first?.image ?? dto.goods_image,
+    goods_image: resolveImageUrl(first?.image ?? dto.goods_image),
     quantity: first?.quantity ?? dto.quantity,
     price: dto.price,
     total_price: dto.total_price,
@@ -149,7 +150,7 @@ export function toOrderDetail(dto: OrderDetailDto): OrderDetailData {
     id: num(it.id),
     goods_id: num(it.goods_id),
     name: it.name ?? it.goods_name ?? "",
-    image: it.image ?? "",
+    image: resolveImageUrl(it.image) ?? "",
     price: num(it.price),
     quantity: num(it.quantity),
   }));

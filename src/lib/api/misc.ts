@@ -1,4 +1,5 @@
 import { degrade, num, request } from "./request";
+import { resolveImageUrl } from "@/lib/utils";
 
 /** 站内消息 DTO。 */
 export interface MessageDto {
@@ -89,7 +90,7 @@ export function toAftersale(dto: AftersaleDto): AftersaleItem {
     id: num(dto.id),
     order_id: num(dto.order_id),
     goods_name: dto.goods_name ?? dto.name ?? "",
-    image: dto.image ?? "",
+    image: resolveImageUrl(dto.image) ?? "",
     type: dto.type ?? "",
     type_name: dto.type_name ?? dto.aftersale_type_name ?? "",
     reason: dto.reason ?? "",
@@ -170,7 +171,7 @@ export function toBrowse(dto: BrowseDto): BrowseItem {
     id: num(dto.id),
     goods_id: num(dto.goods_id),
     name: dto.goods_name ?? dto.name ?? "",
-    image: dto.image ?? "",
+    image: resolveImageUrl(dto.image) ?? "",
     price: dto.price,
     add_time: dto.add_time,
   };

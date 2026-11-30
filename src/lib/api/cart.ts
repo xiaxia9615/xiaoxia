@@ -1,4 +1,5 @@
 import { num, request } from "./request";
+import { resolveImageUrl } from "@/lib/utils";
 import type { paths } from "./schema";
 
 /** 后端购物车项 DTO（显式契约声明）。 */
@@ -28,7 +29,7 @@ export function toCartItem(dto: CartItemDto): CartItem {
     id: dto.id,
     goods_id: dto.goods_id,
     goods_name: dto.goods_name,
-    image: dto.image,
+    image: resolveImageUrl(dto.image),
     price: dto.price === undefined ? undefined : num(dto.price),
     quantity: dto.quantity ?? 1,
     stock: dto.stock,

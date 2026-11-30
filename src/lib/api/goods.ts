@@ -1,5 +1,6 @@
 import { PRODUCTS, type CategoryId, type Product } from "@/data/products";
 import { num, reportFallback, request } from "./request";
+import { resolveImageUrl } from "@/lib/utils";
 
 /**
  * 后端商品 DTO —— 显式声明接口返回字段，作为前后端契约。
@@ -64,8 +65,8 @@ export function toProduct(dto: GoodsDto): Product {
     description: dto.sub_title || dto.name,
     detail: dto.content || dto.sub_title || dto.name,
     tags: Array.isArray(dto.specs) ? dto.specs.map((s) => String(s)) : [],
-    image: dto.cover,
-    images: dto.images && dto.images.length > 0 ? dto.images : undefined,
+    image: resolveImageUrl(dto.cover),
+    images: dto.images && dto.images.length > 0 ? dto.images.map(resolveImageUrl) : undefined,
     featured: Boolean(dto.is_recommend),
   };
 }
@@ -149,7 +150,7 @@ export function toFavorite(dto: FavoriteDto): FavoriteItem | null {
     id: num(dto.id),
     goods_id: goodsId,
     name: dto.name ?? dto.goods_name ?? "",
-    image: dto.image,
+    image: resolveImageUrl(dto.image),
     price: dto.price,
     add_time: dto.add_time,
   };
@@ -217,10 +218,10 @@ export function toComment(dto: CommentDto): CommentItem {
   return {
     id: num(dto.id),
     user_name: dto.user_name ?? dto.nickname ?? "",
-    avatar: dto.avatar,
+    avatar: resolveImageUrl(dto.avatar),
     content: dto.content ?? dto.reply ?? "",
     score: dto.score,
-    images: Array.isArray(dto.images) ? dto.images : undefined,
+    images: Array.isArray(dto.images) ? dto.images.map(resolveImageUrl) : undefined,
     add_time: dto.add_time,
   };
 }

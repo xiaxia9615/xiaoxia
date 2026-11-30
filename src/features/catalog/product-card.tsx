@@ -5,6 +5,7 @@ import { useCartState } from "@/features/cart/cart-provider";
 import { Button } from "@/components/ui/button";
 import { formatPrice, type Product } from "@/data/products";
 import { AppImage } from "@/components/system/app-image";
+import { resolveImageUrl } from "@/lib/utils";
 
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCartState();
@@ -24,13 +25,7 @@ export function ProductCard({ product }: { product: Product }) {
         className="relative block overflow-hidden bg-surface"
       >
         <AppImage
-          src={
-            product.image
-              ? (product.image.startsWith("http")
-                  ? product.image
-                  : `https://xiaoxia.ren${product.image}`)
-              : undefined
-          }
+          src={resolveImageUrl(product.image)}
           alt={product.name}
           className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
