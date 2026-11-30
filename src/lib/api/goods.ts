@@ -8,7 +8,7 @@ import { num, reportFallback, request } from "./request";
 export interface GoodsDto {
   id: number;
   name: string;
-  image: string;
+  cover: string;
   images?: string[];
   price: number | string;
   original_price?: number | string;
@@ -64,7 +64,7 @@ export function toProduct(dto: GoodsDto): Product {
     description: dto.sub_title || dto.name,
     detail: dto.content || dto.sub_title || dto.name,
     tags: Array.isArray(dto.specs) ? dto.specs.map((s) => String(s)) : [],
-    image: dto.image,
+    image: dto.cover,
     images: dto.images && dto.images.length > 0 ? dto.images : undefined,
     featured: Boolean(dto.is_recommend),
   };
@@ -169,7 +169,7 @@ export async function fetchFavorStatus(goodsId: number): Promise<boolean> {
   try {
     const data = await request<{ is_favor?: unknown }>("/favor/status", {
       auth: true,
-      params: { id: goodsId },
+      params: { product_id: goodsId },
     });
     return Number(data.is_favor) === 1;
   } catch {
@@ -228,6 +228,7 @@ export function toComment(dto: CommentDto): CommentItem {
 export async function fetchComments(goodsId: number): Promise<CommentItem[]> {
   try {
     const data = await request<{ data?: CommentDto[] }>("/comments/index", {
+      auth: true,
       params: { goods_id: goodsId },
     });
     return (data.data ?? []).map(toComment);

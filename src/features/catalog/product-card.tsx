@@ -24,7 +24,13 @@ export function ProductCard({ product }: { product: Product }) {
         className="relative block overflow-hidden bg-surface"
       >
         <AppImage
-          src={product.cover ? (product.cover.startsWith("http") ? product.cover : `https://xiaoxia.ren${product.cover}`) : product.image}
+          src={
+            product.image
+              ? (product.image.startsWith("http")
+                  ? product.image
+                  : `https://xiaoxia.ren${product.image}`)
+              : undefined
+          }
           alt={product.name}
           className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
