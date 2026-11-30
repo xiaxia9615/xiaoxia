@@ -5,6 +5,20 @@
 
 ---
 
+## 2026-11-30
+
+### Fixed
+- **鉴权修复**：补全了 `fetchComments` 缺失的 `auth: true`，解决评论接口 401 未授权问题
+- **参数对齐**：将 `fetchFavorStatus` 的传参由 `id` 修正为 `product_id`，解决收藏接口 422 报错
+- **图片路径重构**：抽离全局函数 `resolveImageUrl(path)`（位于 `src/lib/utils.ts`），在 API 层所有 `toXxx` 映射函数中统一处理图片域名拼接，彻底解决全站商品图、订单图裂开的 Bug
+- **购物车下单漏洞修复**：针对后端 `buyAdd` 仅支持单件商品的限制，前端 `pay.ts` 改为遍历循环下单，解决多选商品漏买问题
+
+### Architecture Notes
+- 数据库中 `products` 表图片字段名为 `cover`，前端映射时需统一转接为 `image`
+- Admin 后台目前无物理删除商品功能，最重操作仅为强制下架（`status=2`）。因 `Product` 模型已引入 `SoftDeletes`，未来严禁在代码中随意物理删除商品，以保护历史订单数据完整性
+
+---
+
 ## 2026-11-16
 
 ### Features

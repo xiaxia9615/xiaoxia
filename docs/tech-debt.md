@@ -2,10 +2,30 @@
 
 # 技术债记录
 
-> 最后更新：2026-11-17
+> 最后更新：2026-11-30
 > 关联文档：`docs/progress.md`（项目开发进度看板）
 
 ## 已修复
+
+- [x] ~~fetchComments 缺失 auth 鉴权~~ — 2026-11-30 修复：
+      `goods.ts` 中 `fetchComments` 调用 `request` 时未传 `auth: true`，
+      导致评论接口 401 未授权。已补全。
+- [x] ~~fetchFavorStatus 参数名错误~~ — 2026-11-30 修复：
+      传参由 `{ id: goodsId }` 修正为 `{ product_id: goodsId }`，
+      解决收藏接口 422 报错。
+- [x] ~~全站图片路径未拼接域名~~ — 2026-11-30 修复：
+      抽离全局函数 `resolveImageUrl(path)`（`src/lib/utils.ts`），
+      在 API 层所有 `toXxx` 映射函数中统一处理图片域名拼接，
+      彻底解决全站商品图、订单图裂开 Bug。
+- [x] ~~购物车多件下单漏买~~ — 2026-11-30 修复：
+      后端 `buyAdd` 仅接受单个 `product_id`，前端改为循环遍历下单，
+      收集所有 `order_id` 合并返回。
+- [x] ~~resolveImageUrl TypeScript 类型错误~~ — 2026-11-30 修复：
+      单值字段用 `?? ""` 兜底，数组字段用 `.filter` 类型收窄。
+      typecheck + build 全绿。
+- [x] ~~日志文件属主不一致~~ — 2026-11-30 修复：
+      `laravel-2026-11-29.log` 和 `laravel-2026-11-30.log` 属主
+      从 `ubuntu:www-data` 修正为 `www-data:www-data`，日志链路验证通过。
 
 - [x] ~~api_key 存储策略不统一~~ — 2026-10-29 核实：AiProvider Model 已有
       `Crypt::encryptString`/`decryptString` 访问器（与 SkillDetail 一致），
@@ -134,6 +154,21 @@
 - [x] **退款分账反向回滚**（已完成，见 commit 2d37bc1）：`AdminOrderController::refund` 买家退款已修复，
       但分账回滚仍绕过 WalletService（自营无开发者，暂不触发）。
       方案：开发者模块开放后实现分账反向回滚。
+
+## 未修复 · 后端类
+
+### P1 · buyAdd 仅支持单件商品下单
+- 现状：后端 `OrderController::buyAdd` 只接受单个 `product_id`，前端通过循环遍历 workaround
+- 风险：多件商品下单时发起多次 HTTP 请求，任一失败导致部分订单创建、部分丢失，无事务保障
+- 方案：后端改造 `buyAdd` 接受 `product_ids` 数组，在 `OrderService::createOrder` 中支持批量创建+DB 事务
+- 排期：下一迭代
+
+### P2 · Admin 后台缺少商品删除功能
+- 现状：Admin 后台无 `DELETE admin/products/{id}` 路由，最重操作为强制下架（`status=2`）
+- `Product` 模型已引入 `SoftDeletes`，但无任何代码调用 `$product->delete()`
+- 方案：如需删除功能，实现软删除路由（`$product->delete()`），配合 SoftDeletes 自动设置 `deleted_at`
+- 约束：严禁 `forceDelete()`，以保护历史订单数据完整性
+- 排期：按需
 
 ## 未修复 · 前端类（非阻塞）
 
