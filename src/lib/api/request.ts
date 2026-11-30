@@ -288,9 +288,16 @@ export function num(value: number | string | undefined): number {
 
 /** 时间戳/日期 -> "YYYY-MM-DD HH:mm"；无效输入返回空串。 */
 export function fmtTime(value: number | string | undefined): string {
+  if (!value) return "";
   const n = Number(value);
-  if (!Number.isFinite(n) || n <= 0) return "";
-  const d = new Date(n * 1000);
+  let d: Date;
+  if (Number.isFinite(n) && n > 0) {
+    d = new Date(n * 1000);
+  } else if (typeof value === "string") {
+    d = new Date(value.replace(" ", "T"));
+  } else {
+    return "";
+  }
   if (Number.isNaN(d.getTime())) return "";
   const pad = (x: number) => String(x).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
