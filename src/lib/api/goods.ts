@@ -228,10 +228,10 @@ export function toComment(dto: CommentDto): CommentItem {
 
 export async function fetchComments(goodsId: number): Promise<CommentItem[]> {
   try {
-    const data = await request<{ data?: CommentDto[] }>("/comments/index", {
+    const data = await request<{ list?: CommentDto[]; data?: CommentDto[] }>("/comments/index", {
       params: { product_id: goodsId },
     });
-    return (data.data ?? []).map(toComment);
+    return (data.list ?? data.data ?? []).map(toComment);
   } catch {
     return [];
   }
