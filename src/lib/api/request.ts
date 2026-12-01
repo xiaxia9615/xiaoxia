@@ -70,9 +70,10 @@ export async function request<T>(
     "/orders": "/v1/orders",
     "/order/index": "/v1/order/index",
     "/order/detail": "/v1/order/detail",
-    "/order/cancel": "/v1/orders",
     "/order/delete": "/v1/order/delete",
-    "/pay/submit": "/v1/orders",
+    // /order/cancel 和 /pay/submit 不在 PATH_MAP 中：
+    // 最终路径由下方特殊逻辑从 body.order_id 动态拼接为
+    // /v1/orders/{id}/cancel 和 /v1/orders/{id}/pay
     "/goods/index": "/v1/products",
     "/goods/detail": "/v1/products",
     "/goods/category": "/v1/goods/category",
@@ -113,10 +114,7 @@ export async function request<T>(
     finalPath = `/v1/products/${init.params.id}`;
     delete init.params.id;
   }
-  if (path === "/order/detail" && init.params?.id) {
-    finalPath = `/v1/orders/${init.params.id}`;
-    delete init.params.id;
-  }
+  // /order/detail 不再需要特殊重写：PATH_MAP 已直接映射到 /v1/order/detail（OrderController::orderDetail）
   if (path === "/order/cancel" && init.body && typeof init.body === "object" && "order_id" in init.body) {
     finalPath = `/v1/orders/${(init.body as Record<string, unknown>).order_id}/cancel`;
   }

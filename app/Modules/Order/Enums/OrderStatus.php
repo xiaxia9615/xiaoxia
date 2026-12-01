@@ -38,6 +38,15 @@ enum OrderStatus: string
     }
 
     /**
+     * 是否可发货：已支付或待发货的实物订单可发货，发货后状态置为已完成。
+     * 虚拟订单自动交付，无需人工发货。
+     */
+    public function canShip(): bool
+    {
+        return $this === self::Paid || $this === self::PendingShipment;
+    }
+
+    /**
      * 中文标签
      */
     public function label(): string

@@ -135,7 +135,7 @@ class AdminOrderController extends Controller
                 }
 
                 // 允许已支付(paid)或待发货(pending_shipment)的实物订单发货
-                if (! in_array($order->status, [OrderStatus::Paid, OrderStatus::PendingShipment], true)) {
+                if (! $order->status->canShip()) {
                     throw new RuntimeException('当前订单状态不可发货，仅已支付或待发货订单可发货');
                 }
 
