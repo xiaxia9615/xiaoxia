@@ -16,16 +16,12 @@ class AdminOrderController extends Controller
     ) {}
 
     /**
-     * 订单列表：分页展示全部订单，预加载买家与商品，按下单时间倒序
-     */
-    /**
      * API 订单列表：返回 JSON 分页数据，供前端后台使用。
+     * 支持筛选：keyword（order_no）、user_keyword（id/phone/email）、status、nature、date_from/date_to。
      */
     public function apiIndex(Request $request)
     {
-        $orders = Order::query()
-            ->with(['user:id,name,email', 'product:id,name,cover,price,nature'])
-            ->orderByDesc('created_at')
+        $orders = $this->filteredQuery($request)
             ->paginate(20)
             ->withQueryString();
 
@@ -54,6 +50,87 @@ class AdminOrderController extends Controller
                 'per_page' => $orders->perPage(),
             ],
         ]);
+    }
+
+    /**
+     * 订单导出：复用筛选逻辑，streamDownload 输出 CSV。
+     * 字段：order_no, amount, status, nature, tracking_no, product_name, user_name, user_email, created_at。
+     */
+    public function apiExport(Request $request)
+    {
+        $orders = $this->filteredQuery($request)->limit(10000)->get();
+
+        $headers = ['order_no', 'amount', 'status', 'nature', 'tracking_no', 'product_name', 'user_name', 'user_email', 'created_at'];
+
+        return response()->streamDownload(function () use ($orders, $headers): void {
+            $fh = fopen('php://output', 'w');
+            fwrite($fh, "\xEF\xBB\xBF");
+            fputcsv($fh, $headers);
+            foreach ($orders as $order) {
+                fputcsv($fh, [
+                    $order->order_no,
+                    $order->amount,
+                    $order->status->value,
+                    $order->product?->nature ?? '',
+                    $order->tracking_no ?? '',
+                    $order->product?->name ?? '',
+                    $order->user?->name ?? '',
+                    $order->user?->email ?? '',
+                    $order->created_at?->toDateTimeString() ?? '',
+                ]);
+            }
+            fclose($fh);
+        }, 'orders-export-'.date('Y-m-d').'.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /**
+     * 构建带筛选条件的订单查询（apiIndex 和 apiExport 共用）。
+     */
+    private function filteredQuery(Request $request)
+    {
+        $query = Order::query()
+            ->with(['user:id,name,email,phone', 'product:id,name,cover,price,nature'])
+            ->orderByDesc('created_at');
+
+        $keyword = $request->query('keyword');
+        if (is_string($keyword) && $keyword !== '') {
+            $query->where('order_no', 'like', '%'.$keyword.'%');
+        }
+
+        $userKeyword = $request->query('user_keyword');
+        if (is_string($userKeyword) && $userKeyword !== '') {
+            $query->whereHas('user', function ($q) use ($userKeyword): void {
+                $q->where('id', $userKeyword)
+                    ->orWhere('phone', 'like', '%'.$userKeyword.'%')
+                    ->orWhere('email', 'like', '%'.$userKeyword.'%');
+            });
+        }
+
+        $status = $request->query('status');
+        if (is_string($status) && $status !== '') {
+            $query->where('status', $status);
+        }
+
+        $nature = $request->query('nature');
+        if (is_string($nature) && $nature !== '') {
+            $query->whereHas('product', function ($q) use ($nature): void {
+                $q->where('nature', $nature);
+            });
+        }
+
+        $dateFrom = $request->query('date_from');
+        if (is_string($dateFrom) && $dateFrom !== '') {
+            $query->where('created_at', '>=', $dateFrom);
+        }
+
+        $dateTo = $request->query('date_to');
+        if (is_string($dateTo) && $dateTo !== '') {
+            $query->where('created_at', '<=', $dateTo.' 23:59:59');
+        }
+
+        return $query;
     }
 
     /**
@@ -186,21 +263,26 @@ class AdminOrderController extends Controller
     public function apiTracking(int $id)
     {
         $order = Order::query()->find($id);
+
         if (! $order) {
             return response()->json(['code' => 1, 'msg' => '订单不存在'], 404);
         }
+
         if (! $order->tracking_no) {
             return response()->json(['code' => 1, 'msg' => '该订单尚未发货'], 400);
         }
+
         $companyMap = [
             'SF' => '顺丰速运', 'YTO' => '圆通速递', 'ZTO' => '中通快递',
             'YD' => '韵达快递', 'STO' => '申通快递', 'JD' => '京东物流',
             'EMS' => 'EMS', 'TT' => '天天快递', 'DBL' => '德邦快递',
             'HTKY' => '百世快递', 'JTSD' => '极兔速递',
         ];
+
         $companyCode = $order->express_company ?? 'SF';
         $companyName = $companyMap[$companyCode] ?? $companyCode;
         $tracks = [];
+
         try {
             $url = 'https://www.kuaidi100.com/query?type='.$companyCode.'&postid='.$order->tracking_no.'&temp='.random_int(100000, 999999);
             $ctx = stream_context_create(['http' => ['timeout' => 5]]);

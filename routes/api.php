@@ -141,6 +141,7 @@ Route::middleware('uid.auth')->prefix('v1')->group(function (): void {
     // Admin（管理员接口，仅管理员可用：admin 中间件校验 is_admin）
     Route::middleware('admin')->group(function (): void {
         Route::get('admin/orders', [AdminOrderController::class, 'apiIndex']);
+        Route::get('admin/orders/export', [AdminOrderController::class, 'apiExport']);
         Route::get('admin/orders/{id}', [AdminOrderController::class, 'apiShow'])->whereNumber('id');
         Route::post('admin/orders/{id}/ship', [AdminOrderController::class, 'apiShip'])->whereNumber('id');
         Route::get('admin/orders/{id}/tracking', [AdminOrderController::class, 'apiTracking'])->whereNumber('id');

@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Contract;
 
-use App\Modules\Comment\Models\Comment;
-use App\Modules\Product\Models\Product;
 use App\Models\User;
+use App\Modules\Comment\Models\Comment;
+use App\Modules\Order\Models\Order;
+use App\Modules\Product\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -64,5 +65,70 @@ class ApiContractTest extends TestCase
             ->assertJsonStructure(['data' => ['id', 'name', 'cover', 'price']]);
 
         $this->getJson('/api/v1/products/999999')->assertNotFound();
+    }
+
+    public function test_admin订单列表筛选_keyword过滤且data_list结构正确(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
+        $user = User::factory()->create(['name' => '测试买家']);
+        $product = Product::factory()->create(['type' => 2, 'status' => 1, 'nature' => 'physical']);
+
+        Order::factory()->create([
+            'order_no' => 'FILTER001',
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'amount' => 5600,
+            'status' => 'pending',
+        ]);
+        Order::factory()->create([
+            'order_no' => 'OTHER002',
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'amount' => 9900,
+            'status' => 'paid',
+        ]);
+
+        $response = $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/orders?keyword=FILTER');
+
+        $response->assertOk()
+            ->assertJsonPath('code', 0)
+            ->assertJsonPath('data.list', fn ($v) => is_array($v))
+            ->assertJsonPath('data.total', fn ($v) => is_int($v));
+
+        $list = $response->json('data.list');
+        $this->assertCount(1, $list);
+        $this->assertSame('FILTER001', $list[0]['order_no']);
+
+        foreach (['id', 'order_no', 'amount', 'status', 'nature', 'tracking_no', 'product_name', 'user_name', 'user_email', 'created_at'] as $key) {
+            $this->assertArrayHasKey($key, $list[0]);
+        }
+    }
+
+    public function test_admin订单导出CSV_含表头和数据行(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
+        $user = User::factory()->create(['name' => '导出用户', 'email' => 'export@test.com']);
+        $product = Product::factory()->create(['type' => 2, 'status' => 1, 'nature' => 'physical']);
+
+        Order::factory()->create([
+            'order_no' => 'EXPORT001',
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'amount' => 7800,
+            'status' => 'pending',
+        ]);
+
+        $response = $this->actingAs($admin, 'sanctum')
+            ->get('/api/v1/admin/orders/export');
+
+        $response->assertOk();
+        $this->assertStringContainsString('text/csv', $response->headers->get('Content-Type'));
+
+        $content = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $content);
+        $this->assertStringContainsString('order_no,amount,status,nature,tracking_no,product_name,user_name,user_email,created_at', $content);
+        $this->assertStringContainsString('EXPORT001', $content);
+        $this->assertStringContainsString('export@test.com', $content);
     }
 }
