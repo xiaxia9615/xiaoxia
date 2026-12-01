@@ -105,7 +105,7 @@ class ApiContractTest extends TestCase
         }
     }
 
-    public function test_admin订单导出CSV_含表头和数据行(): void
+    public function test_admin订单导出_cs_v_含表头和数据行(): void
     {
         $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
         $user = User::factory()->create(['name' => '导出用户', 'email' => 'export@test.com']);
