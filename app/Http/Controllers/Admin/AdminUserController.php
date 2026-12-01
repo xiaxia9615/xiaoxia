@@ -8,7 +8,6 @@ use App\Modules\System\Services\AuditService;
 use App\Modules\User\Services\AdminUserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class AdminUserController extends Controller
 {
