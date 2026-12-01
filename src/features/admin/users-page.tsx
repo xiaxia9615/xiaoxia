@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { Eye, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageLayout } from "@/config/components/admin/AdminPageLayout";
 import { DataTable, type DataTableColumn } from "@/config/components/admin/DataTable";
@@ -21,6 +21,7 @@ import {
   type AdminUserItem,
 } from "@/lib/api/admin";
 import { toErrorMessage } from "@/lib/api/request";
+import { UserDetailDialog } from "@/features/admin/user-detail-dialog";
 
 /** 禁止封禁的超级管理员 ID（与后端 AdminUserController::SUPER_ADMIN_IDS 契约一致）。 */
 const SUPER_ADMIN_IDS = [1, 2];
@@ -34,6 +35,7 @@ function userStatusType(isActive: boolean): StatusBadgeType {
 export function UsersPage() {
   const [page, setPage] = useState(1);
   const [confirming, setConfirming] = useState<AdminUserItem | null>(null);
+  const [detailUserId, setDetailUserId] = useState<number | null>(null);
   const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
@@ -85,19 +87,27 @@ export function UsersPage() {
     {
       key: "actions",
       header: "操作",
-      cell: (row) =>
-        SUPER_ADMIN_IDS.includes(row.id) ? (
-          <span className="text-xs text-slate-500">超级管理员不可操作</span>
-        ) : (
-          <Button
-            variant={row.is_active ? "destructive" : "outline"}
-            size="sm"
-            disabled={banMutation.isPending}
-            onClick={() => setConfirming(row)}
-          >
-            {row.is_active ? "封禁" : "解封"}
-          </Button>
-        ),
+      cell: (row) => {
+        return (
+          <div className="flex items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={() => setDetailUserId(row.id)}>
+              <Eye className="h-3 w-3" />
+            </Button>
+            {SUPER_ADMIN_IDS.includes(row.id) ? (
+              <span className="text-xs text-slate-500">超管</span>
+            ) : (
+              <Button
+                variant={row.is_active ? "destructive" : "outline"}
+                size="sm"
+                disabled={banMutation.isPending}
+                onClick={() => setConfirming(row)}
+              >
+                {row.is_active ? "封禁" : "解封"}
+              </Button>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
@@ -190,6 +200,14 @@ export function UsersPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <UserDetailDialog
+        userId={detailUserId}
+        open={detailUserId !== null}
+        onOpenChange={(open) => {
+          if (!open) setDetailUserId(null);
+        }}
+      />
     </AdminPageLayout>
   );
 }

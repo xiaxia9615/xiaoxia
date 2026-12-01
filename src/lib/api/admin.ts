@@ -806,6 +806,45 @@ export function toggleUserBan(id: number): Promise<{ id: number; is_active: bool
   });
 }
 
+/** 后台用户详情。 */
+export interface AdminUserDetail {
+  id: number;
+  name: string;
+  email?: string;
+  phone?: string;
+  avatar?: string;
+  sex?: number;
+  is_admin: boolean;
+  is_finance: boolean;
+  is_super_admin: boolean;
+  is_developer: boolean;
+  developer_status?: number;
+  is_active: boolean;
+  referrer_id?: number;
+  created_at?: string;
+  updated_at?: string;
+}
+
+/** 获取用户详情。 */
+export function getAdminUserDetail(id: number): Promise<AdminUserDetail> {
+  return request<AdminUserDetail>(`/v1/admin/users/${id}`, {
+    method: "GET",
+    auth: true,
+  });
+}
+
+/** 编辑用户角色。 */
+export function updateUserRoles(
+  id: number,
+  roles: Partial<Pick<AdminUserDetail, "is_admin" | "is_finance" | "is_developer" | "is_super_admin">>,
+): Promise<{ id: number; name: string; is_admin: boolean; is_finance: boolean; is_developer: boolean; is_super_admin: boolean }> {
+  return request<{ id: number; name: string; is_admin: boolean; is_finance: boolean; is_developer: boolean; is_super_admin: boolean }>(`/v1/admin/users/${id}/roles`, {
+    method: "PATCH",
+    body: roles,
+    auth: true,
+  });
+}
+
 /** 分类树节点。 */
 export interface CategoryTreeNode {
   id: number;

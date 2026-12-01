@@ -146,6 +146,8 @@ Route::middleware('uid.auth')->prefix('v1')->group(function (): void {
         Route::get('admin/orders/{id}/tracking', [AdminOrderController::class, 'apiTracking'])->whereNumber('id');
         Route::get('admin/dashboard/stats', [AdminDashboardController::class, 'apiStats']);
         Route::get('admin/users', [AdminUserController::class, 'apiIndex']);
+        Route::get('admin/users/{id}', [AdminUserController::class, 'apiShow'])->whereNumber('id');
+        Route::patch('admin/users/{id}/roles', [AdminUserController::class, 'apiUpdateRoles'])->whereNumber('id');
         Route::patch('admin/users/{id}/ban', [AdminUserController::class, 'apiToggleBan'])->whereNumber('id');
         Route::get('admin/products', [AdminProductController::class, 'apiIndex']);
         Route::get('admin/categories', [CategoryController::class, 'index']);
