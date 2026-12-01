@@ -65,7 +65,7 @@ function OrdersPage() {
             </Button>
             {row.nature === "virtual" ? (
               <span className="text-xs text-slate-500">已自动交付</span>
-            ) : row.status === "pending_shipment" ? (
+            ) : row.status === "paid" || row.status === "pending_shipment" ? (
               <Button variant="outline" size="sm" onClick={() => setShippingOrder(row)}>
                 <Truck className="mr-1 h-3 w-3" />
                 发货
