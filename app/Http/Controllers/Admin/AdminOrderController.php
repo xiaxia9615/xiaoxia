@@ -71,11 +71,11 @@ class AdminOrderController extends Controller
                     $order->order_no,
                     $order->amount,
                     $order->status->value,
-                    $order->product?->nature ?? '',
+                    data_get($order, 'product.nature', ''),
                     $order->tracking_no ?? '',
-                    $order->product?->name ?? '',
-                    $order->user?->name ?? '',
-                    $order->user?->email ?? '',
+                    data_get($order, 'product.name', ''),
+                    data_get($order, 'user.name', ''),
+                    data_get($order, 'user.email', ''),
                     $order->created_at?->toDateTimeString() ?? '',
                 ]);
             }
