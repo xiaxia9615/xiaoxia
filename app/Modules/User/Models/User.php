@@ -30,6 +30,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $birthday
  * @property int $status
  * @property DeveloperStatus|null $developer_status
+ * @property int|null $referrer_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string $password
