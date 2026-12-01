@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Truck, Eye } from "lucide-react";
+import { Download, Eye, Search, Truck } from "lucide-react";
 import { AdminPageLayout } from "@/config/components/admin/AdminPageLayout";
 import { DataTable, type DataTableColumn } from "@/config/components/admin/DataTable";
 import { Pagination } from "@/config/components/admin/Pagination";
 import { StatusBadge } from "@/config/components/admin/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
+  exportAdminOrders,
   getAdminOrders,
   type AdminOrderItem,
+  type AdminOrderListParams,
 } from "@/lib/api/admin";
 import { formatPrice } from "@/data/products";
 import {
@@ -20,16 +23,58 @@ import {
 import { TrackingDialog } from "@/features/admin/tracking-dialog";
 import { OrderDetailDialog } from "@/features/admin/order-detail-dialog";
 
+const STATUS_OPTIONS = [
+  { value: "", label: "全部状态" },
+  { value: "pending", label: "待支付" },
+  { value: "paid", label: "已支付" },
+  { value: "pending_shipment", label: "待发货" },
+  { value: "cancelled", label: "已取消" },
+  { value: "completed", label: "已完成" },
+  { value: "refunded", label: "已退款" },
+];
+
+const NATURE_OPTIONS = [
+  { value: "", label: "全部性质" },
+  { value: "physical", label: "实物" },
+  { value: "virtual", label: "虚拟" },
+];
+
 function OrdersPage() {
   const [page, setPage] = useState(1);
+  const [filters, setFilters] = useState<AdminOrderListParams>({});
   const [shippingOrder, setShippingOrder] = useState<AdminOrderItem | null>(null);
   const [trackingOrder, setTrackingOrder] = useState<AdminOrderItem | null>(null);
   const [detailOrderId, setDetailOrderId] = useState<number | null>(null);
+  const [exporting, setExporting] = useState(false);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["admin-orders", page],
-    queryFn: () => getAdminOrders({ page }),
+    queryKey: ["admin-orders", page, filters],
+    queryFn: () => getAdminOrders({ page, ...filters }),
   });
+
+  const updateFilter = (key: keyof AdminOrderListParams, value: string) => {
+    setFilters((prev: AdminOrderListParams) => ({ ...prev, [key]: value || undefined }));
+    setPage(1);
+  };
+
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      const blob = await exportAdminOrders(filters);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `orders-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch {
+      // 导出失败时静默处理
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const columns: Array<DataTableColumn<AdminOrderItem>> = [
     { key: "order_no", header: "订单号", cell: (row) => row.order_no },
@@ -86,6 +131,79 @@ function OrdersPage() {
 
   return (
     <AdminPageLayout title="订单管理" description="全部订单的查询与跟踪">
+      <div className="mb-4 flex flex-wrap items-end gap-3 rounded-lg border bg-card p-4">
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-muted-foreground">订单号</label>
+          <Input
+            className="w-40"
+            placeholder="搜索订单号"
+            value={filters.keyword ?? ""}
+            onChange={(e) => updateFilter("keyword", e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-muted-foreground">用户</label>
+          <Input
+            className="w-40"
+            placeholder="ID/手机/邮箱"
+            value={filters.user_keyword ?? ""}
+            onChange={(e) => updateFilter("user_keyword", e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-muted-foreground">状态</label>
+          <select
+            className="h-9 rounded border bg-background px-3 text-sm"
+            value={filters.status ?? ""}
+            onChange={(e) => updateFilter("status", e.target.value)}
+          >
+            {STATUS_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-muted-foreground">性质</label>
+          <select
+            className="h-9 rounded border bg-background px-3 text-sm"
+            value={filters.nature ?? ""}
+            onChange={(e) => updateFilter("nature", e.target.value)}
+          >
+            {NATURE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>{opt.label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-muted-foreground">开始日期</label>
+          <Input
+            type="date"
+            className="w-36"
+            value={filters.date_from ?? ""}
+            onChange={(e) => updateFilter("date_from", e.target.value)}
+          />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-xs text-muted-foreground">结束日期</label>
+          <Input
+            type="date"
+            className="w-36"
+            value={filters.date_to ?? ""}
+            onChange={(e) => updateFilter("date_to", e.target.value)}
+          />
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="ml-auto"
+          disabled={exporting}
+          onClick={() => void handleExport()}
+        >
+          <Download className="mr-1 h-4 w-4" />
+          {exporting ? "导出中…" : "导出 CSV"}
+        </Button>
+      </div>
+
       <DataTable
         columns={columns}
         data={data?.list ?? []}

@@ -443,14 +443,34 @@ export interface AdminOrderListResponse {
   per_page: number;
 }
 
-/** 后台订单列表（支持分页）。 */
+export interface AdminOrderListParams {
+  page?: number;
+  keyword?: string;
+  user_keyword?: string;
+  status?: string;
+  nature?: "virtual" | "physical";
+  date_from?: string;
+  date_to?: string;
+}
+/** 后台订单列表（支持分页 + 筛选）。 */
 export function getAdminOrders(
-  params?: { page?: number },
+  params?: AdminOrderListParams,
 ): Promise<AdminOrderListResponse> {
   return request<AdminOrderListResponse>("/v1/admin/orders", {
     method: "GET",
     params: params as Record<string, unknown> | undefined,
     auth: true,
+  });
+}
+/** 后台订单导出 CSV（返回 Blob）。 */
+export function exportAdminOrders(
+  params?: Omit<AdminOrderListParams, "page">,
+): Promise<Blob> {
+  return request<Blob>("/v1/admin/orders/export", {
+    method: "GET",
+    params: params as Record<string, unknown> | undefined,
+    auth: true,
+    responseType: "blob",
   });
 }
 

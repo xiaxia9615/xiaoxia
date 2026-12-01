@@ -62,6 +62,7 @@ export async function request<T>(
     params?: Record<string, unknown>;
     body?: unknown;
     auth?: boolean;
+    responseType?: "json" | "blob";
   } = {},
 ): Promise<T> {
   const PATH_MAP: Record<string, string> = {
@@ -171,6 +172,9 @@ export async function request<T>(
     localStorage.removeItem(TOKEN_KEY);
     window.dispatchEvent(new CustomEvent(AUTH_EXPIRED_EVENT));
     throw new ApiError("unauthorized", "登录已过期，请重新登录", 401);
+  }
+  if (init.responseType === "blob" && res.ok) {
+    return (await res.blob()) as unknown as T;
   }
 
   if (res.status === 404) {
