@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, Eye, Search, Truck } from "lucide-react";
@@ -57,6 +57,12 @@ function OrdersPage() {
     setPage(1);
   };
 
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const debouncedUpdateFilter = (key: keyof AdminOrderListParams, value: string) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => updateFilter(key, value), 300);
+  };
+
   const handleExport = async () => {
     setExporting(true);
     try {
@@ -70,7 +76,7 @@ function OrdersPage() {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
     } catch {
-      // 导出失败时静默处理
+      alert("导出失败，请稍后重试");
     } finally {
       setExporting(false);
     }
@@ -138,7 +144,7 @@ function OrdersPage() {
             className="w-40"
             placeholder="搜索订单号"
             value={filters.keyword ?? ""}
-            onChange={(e) => updateFilter("keyword", e.target.value)}
+            onChange={(e) => debouncedUpdateFilter("keyword", e.target.value)}
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -147,7 +153,7 @@ function OrdersPage() {
             className="w-40"
             placeholder="ID/手机/邮箱"
             value={filters.user_keyword ?? ""}
-            onChange={(e) => updateFilter("user_keyword", e.target.value)}
+            onChange={(e) => debouncedUpdateFilter("user_keyword", e.target.value)}
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -178,7 +184,7 @@ function OrdersPage() {
           <label className="text-xs text-muted-foreground">开始日期</label>
           <Input
             type="date"
-            className="w-36"
+            className="w-36 h-10"
             value={filters.date_from ?? ""}
             onChange={(e) => updateFilter("date_from", e.target.value)}
           />
@@ -187,7 +193,7 @@ function OrdersPage() {
           <label className="text-xs text-muted-foreground">结束日期</label>
           <Input
             type="date"
-            className="w-36"
+            className="w-36 h-10"
             value={filters.date_to ?? ""}
             onChange={(e) => updateFilter("date_to", e.target.value)}
           />
