@@ -25,7 +25,7 @@ interface ApiResponse<T> {
 
 /** 统一 API 错误：区分网络/HTTP/业务/未登录，供 UI 精确反馈。 */
 export class ApiError extends Error {
-  readonly kind: "network" | "http" | "business" | "unauthorized";
+  readonly kind: "network" | "http" | "business" | "unauthorized" | "not_found";
   readonly status?: number;
   readonly code?: number;
   /** Laravel 422 字段级校验错误（field -> 首条错误信息）。 */
@@ -178,7 +178,7 @@ export async function request<T>(
   }
 
   if (res.status === 404) {
-    return { code: 0, msg: "ok", data: { list: [], total: 0 } } as unknown as T;
+    throw new ApiError("not_found", "请求的资源不存在", 404);
   }
   if (!res.ok) {
     let message = `接口请求失败：${res.status}`;

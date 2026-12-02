@@ -22,6 +22,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { AppImage } from "@/components/system/app-image";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -323,7 +324,7 @@ export function ProductFormModal({
                       {field.value && (
                         <div className="mt-2">
                           <p className="text-xs text-red-500 font-bold mb-1">预览URL: {field.value}</p>
-                          <img
+                          <AppImage
                             src={field.value.startsWith('http') ? field.value : `https://xiaoxia.ren${field.value}`}
                             alt="封面预览"
                             className="h-20 w-20 rounded border object-cover bg-gray-100"

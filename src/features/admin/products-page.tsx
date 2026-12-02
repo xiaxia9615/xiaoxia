@@ -11,6 +11,7 @@ import { AdminPageLayout } from "@/config/components/admin/AdminPageLayout";
 import { DataTable, type DataTableColumn } from "@/config/components/admin/DataTable";
 import { StatusBadge } from "@/config/components/admin/StatusBadge";
 import { Button } from "@/components/ui/button";
+import { AppImage } from "@/components/system/app-image";
 import {
   getAdminProducts,
   toggleProductStatus,
@@ -90,7 +91,7 @@ export function ProductsPage() {
       header: "封面",
       cell: (row) =>
         row.cover ? (
-          <img
+          <AppImage
             src={row.cover.startsWith("http") ? row.cover : `https://xiaoxia.ren${row.cover}`}
             alt="封面"
             className="h-10 w-10 rounded object-cover border"
