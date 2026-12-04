@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bell, Coins, Globe, Heart, History, LogOut, MapPin, Menu, Receipt, RotateCcw, ShoppingBag, Sparkles, Terminal, User, UserRound, X } from "lucide-react";
+import { Bell, Boxes, Coins, Globe, Heart, History, KeyRound, LogOut, MapPin, Menu, Network, Receipt, RotateCcw, ShoppingBag, Sparkles, Terminal, User, UserRound, Wallet, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, setLanguage } from "@/i18n";
@@ -125,6 +125,12 @@ export function Header() {
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
+                  <Link to="/wallet">
+                    <Wallet className="size-4" />
+                    我的钱包
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
                   <Link to="/aftersales">
                     <RotateCcw className="size-4" />
                     售后服务
@@ -146,6 +152,24 @@ export function Header() {
                   <Link to="/address">
                     <MapPin className="size-4" />
                     收货地址
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/skills">
+                    <Boxes className="size-4" />
+                    技能市场
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/api-keys">
+                    <KeyRound className="size-4" />
+                    API Key
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link to="/distributor">
+                    <Network className="size-4" />
+                    我的达人
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>

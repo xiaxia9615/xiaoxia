@@ -13,11 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AddressRouteImport } from './routes/address'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AftersalesRouteImport } from './routes/aftersales'
+import { Route as ApiKeysRouteImport } from './routes/api-keys'
 import { Route as ArticlesRouteImport } from './routes/articles'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as BrowseHistoryRouteImport } from './routes/browse-history'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as DistributorRouteImport } from './routes/distributor'
 import { Route as FavoritesRouteImport } from './routes/favorites'
 import { Route as IntegralRouteImport } from './routes/integral'
 import { Route as LoginRouteImport } from './routes/login'
@@ -26,7 +28,9 @@ import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as PaySelfCheckRouteImport } from './routes/pay-self-check'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as SkillsRouteImport } from './routes/skills'
 import { Route as SourceExportRouteImport } from './routes/source-export'
+import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAiProvidersRouteImport } from './routes/admin/ai-providers'
 import { Route as AdminApiCallsRouteImport } from './routes/admin/api-calls'
@@ -67,6 +71,11 @@ const AftersalesRoute = AftersalesRouteImport.update({
   path: '/aftersales',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiKeysRoute = ApiKeysRouteImport.update({
+  id: '/api-keys',
+  path: '/api-keys',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ArticlesRoute = ArticlesRouteImport.update({
   id: '/articles',
   path: '/articles',
@@ -90,6 +99,11 @@ const CartRoute = CartRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DistributorRoute = DistributorRouteImport.update({
+  id: '/distributor',
+  path: '/distributor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FavoritesRoute = FavoritesRouteImport.update({
@@ -132,9 +146,19 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SkillsRoute = SkillsRouteImport.update({
+  id: '/skills',
+  path: '/skills',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SourceExportRoute = SourceExportRouteImport.update({
   id: '/source-export',
   path: '/source-export',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WalletRoute = WalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -238,11 +262,13 @@ export interface FileRoutesByFullPath {
   '/address': typeof AddressRoute
   '/admin': typeof AdminRouteWithChildren
   '/aftersales': typeof AftersalesRoute
+  '/api-keys': typeof ApiKeysRoute
   '/articles': typeof ArticlesRoute
   '/assistant': typeof AssistantRoute
   '/browse-history': typeof BrowseHistoryRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/distributor': typeof DistributorRoute
   '/favorites': typeof FavoritesRoute
   '/integral': typeof IntegralRoute
   '/login': typeof LoginRoute
@@ -251,7 +277,9 @@ export interface FileRoutesByFullPath {
   '/pay-self-check': typeof PaySelfCheckRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
+  '/skills': typeof SkillsRoute
   '/source-export': typeof SourceExportRoute
+  '/wallet': typeof WalletRoute
   '/admin/ai-providers': typeof AdminAiProvidersRoute
   '/admin/api-calls': typeof AdminApiCallsRoute
   '/admin/api-keys': typeof AdminApiKeysRoute
@@ -276,11 +304,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/address': typeof AddressRoute
   '/aftersales': typeof AftersalesRoute
+  '/api-keys': typeof ApiKeysRoute
   '/articles': typeof ArticlesRoute
   '/assistant': typeof AssistantRoute
   '/browse-history': typeof BrowseHistoryRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/distributor': typeof DistributorRoute
   '/favorites': typeof FavoritesRoute
   '/integral': typeof IntegralRoute
   '/login': typeof LoginRoute
@@ -289,7 +319,9 @@ export interface FileRoutesByTo {
   '/pay-self-check': typeof PaySelfCheckRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
+  '/skills': typeof SkillsRoute
   '/source-export': typeof SourceExportRoute
+  '/wallet': typeof WalletRoute
   '/admin/ai-providers': typeof AdminAiProvidersRoute
   '/admin/api-calls': typeof AdminApiCallsRoute
   '/admin/api-keys': typeof AdminApiKeysRoute
@@ -316,11 +348,13 @@ export interface FileRoutesById {
   '/address': typeof AddressRoute
   '/admin': typeof AdminRouteWithChildren
   '/aftersales': typeof AftersalesRoute
+  '/api-keys': typeof ApiKeysRoute
   '/articles': typeof ArticlesRoute
   '/assistant': typeof AssistantRoute
   '/browse-history': typeof BrowseHistoryRoute
   '/cart': typeof CartRoute
   '/checkout': typeof CheckoutRoute
+  '/distributor': typeof DistributorRoute
   '/favorites': typeof FavoritesRoute
   '/integral': typeof IntegralRoute
   '/login': typeof LoginRoute
@@ -329,7 +363,9 @@ export interface FileRoutesById {
   '/pay-self-check': typeof PaySelfCheckRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
+  '/skills': typeof SkillsRoute
   '/source-export': typeof SourceExportRoute
+  '/wallet': typeof WalletRoute
   '/admin/ai-providers': typeof AdminAiProvidersRoute
   '/admin/api-calls': typeof AdminApiCallsRoute
   '/admin/api-keys': typeof AdminApiKeysRoute
@@ -357,11 +393,13 @@ export interface FileRouteTypes {
     | '/address'
     | '/admin'
     | '/aftersales'
+    | '/api-keys'
     | '/articles'
     | '/assistant'
     | '/browse-history'
     | '/cart'
     | '/checkout'
+    | '/distributor'
     | '/favorites'
     | '/integral'
     | '/login'
@@ -370,7 +408,9 @@ export interface FileRouteTypes {
     | '/pay-self-check'
     | '/products'
     | '/profile'
+    | '/skills'
     | '/source-export'
+    | '/wallet'
     | '/admin/ai-providers'
     | '/admin/api-calls'
     | '/admin/api-keys'
@@ -395,11 +435,13 @@ export interface FileRouteTypes {
     | '/'
     | '/address'
     | '/aftersales'
+    | '/api-keys'
     | '/articles'
     | '/assistant'
     | '/browse-history'
     | '/cart'
     | '/checkout'
+    | '/distributor'
     | '/favorites'
     | '/integral'
     | '/login'
@@ -408,7 +450,9 @@ export interface FileRouteTypes {
     | '/pay-self-check'
     | '/products'
     | '/profile'
+    | '/skills'
     | '/source-export'
+    | '/wallet'
     | '/admin/ai-providers'
     | '/admin/api-calls'
     | '/admin/api-keys'
@@ -434,11 +478,13 @@ export interface FileRouteTypes {
     | '/address'
     | '/admin'
     | '/aftersales'
+    | '/api-keys'
     | '/articles'
     | '/assistant'
     | '/browse-history'
     | '/cart'
     | '/checkout'
+    | '/distributor'
     | '/favorites'
     | '/integral'
     | '/login'
@@ -447,7 +493,9 @@ export interface FileRouteTypes {
     | '/pay-self-check'
     | '/products'
     | '/profile'
+    | '/skills'
     | '/source-export'
+    | '/wallet'
     | '/admin/ai-providers'
     | '/admin/api-calls'
     | '/admin/api-keys'
@@ -474,11 +522,13 @@ export interface RootRouteChildren {
   AddressRoute: typeof AddressRoute
   AdminRoute: typeof AdminRouteWithChildren
   AftersalesRoute: typeof AftersalesRoute
+  ApiKeysRoute: typeof ApiKeysRoute
   ArticlesRoute: typeof ArticlesRoute
   AssistantRoute: typeof AssistantRoute
   BrowseHistoryRoute: typeof BrowseHistoryRoute
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
+  DistributorRoute: typeof DistributorRoute
   FavoritesRoute: typeof FavoritesRoute
   IntegralRoute: typeof IntegralRoute
   LoginRoute: typeof LoginRoute
@@ -487,7 +537,9 @@ export interface RootRouteChildren {
   PaySelfCheckRoute: typeof PaySelfCheckRoute
   ProductsRoute: typeof ProductsRoute
   ProfileRoute: typeof ProfileRoute
+  SkillsRoute: typeof SkillsRoute
   SourceExportRoute: typeof SourceExportRoute
+  WalletRoute: typeof WalletRoute
   ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   OrdersOrderIdRoute: typeof OrdersOrderIdRoute
@@ -524,6 +576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AftersalesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api-keys': {
+      id: '/api-keys'
+      path: '/api-keys'
+      fullPath: '/api-keys'
+      preLoaderRoute: typeof ApiKeysRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/articles': {
       id: '/articles'
       path: '/articles'
@@ -557,6 +616,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/distributor': {
+      id: '/distributor'
+      path: '/distributor'
+      fullPath: '/distributor'
+      preLoaderRoute: typeof DistributorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/favorites': {
@@ -615,11 +681,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/skills': {
+      id: '/skills'
+      path: '/skills'
+      fullPath: '/skills'
+      preLoaderRoute: typeof SkillsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/source-export': {
       id: '/source-export'
       path: '/source-export'
       fullPath: '/source-export'
       preLoaderRoute: typeof SourceExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/wallet': {
+      id: '/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof WalletRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -801,11 +881,13 @@ const rootRouteChildren: RootRouteChildren = {
   AddressRoute: AddressRoute,
   AdminRoute: AdminRouteWithChildren,
   AftersalesRoute: AftersalesRoute,
+  ApiKeysRoute: ApiKeysRoute,
   ArticlesRoute: ArticlesRoute,
   AssistantRoute: AssistantRoute,
   BrowseHistoryRoute: BrowseHistoryRoute,
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
+  DistributorRoute: DistributorRoute,
   FavoritesRoute: FavoritesRoute,
   IntegralRoute: IntegralRoute,
   LoginRoute: LoginRoute,
@@ -814,7 +896,9 @@ const rootRouteChildren: RootRouteChildren = {
   PaySelfCheckRoute: PaySelfCheckRoute,
   ProductsRoute: ProductsRoute,
   ProfileRoute: ProfileRoute,
+  SkillsRoute: SkillsRoute,
   SourceExportRoute: SourceExportRoute,
+  WalletRoute: WalletRoute,
   ArticlesArticleIdRoute: ArticlesArticleIdRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   OrdersOrderIdRoute: OrdersOrderIdRoute,

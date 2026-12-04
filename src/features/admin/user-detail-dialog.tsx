@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { StatusBadge } from "@/config/components/admin/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,7 @@ function RoleRow({ label, checked, onToggle, disabled }: { label: string; checke
 export function UserDetailDialog({ userId, open, onOpenChange }: Props) {
   const queryClient = useQueryClient();
   const [roles, setRoles] = useState<Partial<AdminUserDetail>>({});
+  const [syncedData, setSyncedData] = useState<AdminUserDetail | undefined>(undefined);
 
   const { data, isLoading } = useQuery({
     queryKey: ["admin-user-detail", userId],
@@ -44,16 +45,16 @@ export function UserDetailDialog({ userId, open, onOpenChange }: Props) {
     enabled: userId !== null && open,
   });
 
-  useEffect(() => {
-    if (data) {
-      setRoles({
-        is_admin: data.is_admin,
-        is_finance: data.is_finance,
-        is_developer: data.is_developer,
-        is_super_admin: data.is_super_admin,
-      });
-    }
-  }, [data]);
+  // 渲染期间调整状态（React 官方模式）：数据变化时同步角色开关，避免 effect 级联渲染
+  if (data && data !== syncedData) {
+    setSyncedData(data);
+    setRoles({
+      is_admin: data.is_admin,
+      is_finance: data.is_finance,
+      is_developer: data.is_developer,
+      is_super_admin: data.is_super_admin,
+    });
+  }
 
   const rolesMutation = useMutation({
     mutationFn: () => updateUserRoles(userId!, roles),
