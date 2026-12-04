@@ -55,6 +55,7 @@ const ROUTE_LINE_BUDGET = {
   "src/routes/admin/system.tsx": 40,
   "src/routes/admin/orders.tsx": 40,
   "src/routes/admin/skill-reviews.tsx": 40,
+  "src/routes/admin/ledger.tsx": 40,
 };
 const oversizeRoutes = [];
 
