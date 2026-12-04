@@ -20,6 +20,10 @@ class SkillOrderTest extends TestCase
     public function test_技能订单全流程流转(): void
     {
         $buyer = UserFactory::new()->create();
+        // 初始化平台账户余额，确保分账时账本不报错
+        app(\App\Modules\Wallet\Contracts\WalletContract::class)->record('order_commission', 999, [
+            ['owner_type' => 'platform', 'owner_id' => 0, 'account_type' => 'platform', 'direction' => 'credit', 'amount' => 1000],
+        ]);
         $provider = UserFactory::new()->create();
         $product = ProductFactory::new()->create(['type' => 1, 'user_id' => $provider->id]);
         $order = Order::create([

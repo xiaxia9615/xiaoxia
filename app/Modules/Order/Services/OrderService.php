@@ -211,7 +211,11 @@ final class OrderService
             }
 
             try {
-                $this->settleCommission($locked);
+                // 技能单（type=1）支付成功不立即分账，等买家验收后再分账
+                $isSkill = Product::withTrashed()->where('id', $locked->product_id)->where('type', 1)->exists();
+                if (! $isSkill) {
+                    $this->settleCommission($locked);
+                }
             } catch (Throwable $e) {
                 Log::error('settleCommission failed in syncOrderStatus', [
                     'order_no' => $locked->order_no,
@@ -398,7 +402,21 @@ final class OrderService
 
     public function confirmOrder(int $orderId, int $userId): Order
     {
-        return $this->transitionSkillStatus($orderId, $userId, OrderStatus::Completed);
+        return DB::transaction(function () use ($orderId, $userId): Order {
+            $order = $this->transitionSkillStatus($orderId, $userId, OrderStatus::Completed);
+            
+            // 验收通过后，对技能单进行资金分账结算
+            try {
+                $this->settleCommission($order);
+            } catch (Throwable $e) {
+                Log::error('settleCommission failed in confirmOrder', [
+                    'order_no' => $order->order_no,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+            
+            return $order;
+        });
     }
 
     private function transitionSkillStatus(int $orderId, int $userId, OrderStatus $targetStatus): Order
