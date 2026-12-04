@@ -22,8 +22,14 @@ final class SkillGatewayController
         if ($prompt === '') {
             return response()->json(['code' => 1, 'message' => 'prompt 不能为空'], 400);
         }
+
+        // 幂等键：优先取 Idempotency-Key 请求头，其次 request_id 字段。
+        // 缺省时传 null，即不做幂等保护（保持原有行为，不伪造键导致误判重复）。
+        $requestId = $request->header('Idempotency-Key') ?? $request->input('request_id');
+        $requestId = is_string($requestId) && $requestId !== '' ? substr($requestId, 0, 64) : null;
+
         try {
-            $result = $this->action->execute((int) $request->user()->id, $prompt);
+            $result = $this->action->execute((int) $request->user()->id, $prompt, $requestId);
 
             return response()->json(['code' => 0, 'message' => 'success', 'data' => $result]);
         } catch (RuntimeException $e) {
