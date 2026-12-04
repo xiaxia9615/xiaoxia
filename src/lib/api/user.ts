@@ -206,6 +206,24 @@ export async function resetPassword(
   });
 }
 
+/**
+ * 微信环境静默登录。对接后端 POST /api/v1/auth/wechat-mini-login。
+ * 成功后写入 token 与 uid，供后续请求自动携带登录态。
+ */
+export async function wechatMiniLogin(code: string): Promise<{ token: string; uid: string }> {
+  const data = await request<{
+    token?: string;
+    uid?: string | number;
+    user?: Record<string, unknown>;
+  }>('/v1/auth/wechat-mini-login', { method: 'POST', body: { code } });
+  const token = data.token ?? '';
+  const rawUid = data.uid ?? data.user?.uid ?? data.user?.id;
+  const uid = rawUid === undefined || rawUid === null ? '' : String(rawUid);
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  if (uid && uid !== '0') localStorage.setItem(UID_KEY, uid);
+  return { token, uid };
+}
+
 /** 用户积分/余额概览。调用 GET /api/v1/user/integral。 */
 export async function fetchIntegral(): Promise<{
   balance: number;
