@@ -448,7 +448,7 @@ export const API_CONTRACTS: ApiContract[] = [
     request: { kind: "inline", shape: "(orderId: number)" },
     response: {
       kind: "inline",
-      shape: "Promise<{ order_id; order_sn; order_status; status_name; pay_status; pay_time; amount }>",
+      shape: "Promise<{ order_id; status?; order_status?; status_name?; pay_status?; pay_time? }>",
     },
     critical: false,
     note: "需登录；参数 order_id",

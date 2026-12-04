@@ -258,7 +258,8 @@ final class OrderController
             'data' => [
                 'order_id' => $orderId,
                 'status' => $status,
-                'order_status' => $order->status->value,
+                // 与 toDetailPayload 统一：order_status 一律输出数字，避免同控制器两套口径
+                'order_status' => $this->statusToNumber($order->status),
                 'status_name' => $order->status->label(),
                 'pay_status' => $order->paid_at !== null ? 1 : 0,
                 'pay_time' => $order->paid_at?->toDateTimeString(),

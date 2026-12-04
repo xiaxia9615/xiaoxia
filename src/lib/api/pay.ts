@@ -158,12 +158,13 @@ export async function paySubmit(input: {
 /** 查询订单支付状态：需登录。 */
 export async function payQuery(orderId: number): Promise<{
   order_id: number;
-  order_sn: string;
-  order_status: number;
-  status_name: string;
-  pay_status: number;
-  pay_time: number;
-  amount: number;
+  /** 聚合状态字符串：pending / paid / accepted / delivered / cancelled / refunded */
+  status?: string;
+  /** 订单状态数字（与 /order/detail 一致：0=待支付 1=已支付 2=待发货 3=已完成 4=已取消 5=已退款 6=已接单 7=已送达） */
+  order_status?: number;
+  status_name?: string;
+  pay_status?: number;
+  pay_time?: string | null;
 }> {
   return request("/pay/query", {
     auth: true,
