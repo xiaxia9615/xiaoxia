@@ -21,7 +21,6 @@ const failures = [];
  * 这些文件在拆分完成前不阻塞 CI；新文件不得加入此名单。
  */
 const HISTORICAL_VIOLATION_WHITELIST = new Set([
-  "src/routes/admin/queue-monitor.tsx",
   "src/routes/admin/skills.tsx",
 ]);
 
@@ -57,6 +56,7 @@ const ROUTE_LINE_BUDGET = {
   "src/routes/admin/skill-reviews.tsx": 40,
   "src/routes/admin/ledger.tsx": 40,
   "src/routes/admin/wallets.tsx": 40,
+  "src/routes/admin/queue-monitor.tsx": 40,
 };
 const oversizeRoutes = [];
 
