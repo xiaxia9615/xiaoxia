@@ -15,6 +15,8 @@ export interface OrderDto {
   total_amount?: number;
   pay_amount?: number;
   order_status?: number;
+  is_buyer?: boolean;
+  is_provider?: boolean;
   status?: string;
   status_name?: string;
   add_time?: number;
@@ -32,6 +34,8 @@ export interface OrderItem {
   total_amount?: number;
   pay_amount?: number;
   order_status?: number;
+  is_buyer?: boolean;
+  is_provider?: boolean;
   status?: string;
   status_name?: string;
   add_time?: number;
@@ -52,6 +56,8 @@ export function toOrderItem(dto: OrderDto): OrderItem {
     total_amount: dto.total_amount,
     pay_amount: dto.pay_amount,
     order_status: dto.order_status,
+    is_buyer: dto.is_buyer ?? false,
+    is_provider: dto.is_provider ?? false,
     status: dto.status,
     status_name: dto.status_name,
     add_time: dto.add_time,
@@ -97,6 +103,8 @@ export interface OrderDetailDto {
   id?: number;
   order_sn?: string;
   order_status?: number;
+  is_buyer?: boolean;
+  is_provider?: boolean;
   status?: string;
   status_name?: string;
   pay_status?: number;
@@ -131,6 +139,8 @@ export interface OrderDetailData {
   id: number;
   order_sn: string;
   order_status: number;
+  is_buyer: boolean;
+  is_provider: boolean;
   status: string;
   status_name: string;
   pay_status: number;
@@ -163,6 +173,8 @@ export function toOrderDetail(dto: OrderDetailDto): OrderDetailData {
     id: num(dto.id),
     order_sn: dto.order_sn ?? "",
     order_status: num(dto.order_status),
+    is_buyer: dto.is_buyer ?? false,
+    is_provider: dto.is_provider ?? false,
     status_name: dto.status_name ?? "",
     status: dto.status ?? "",
     pay_status: num(dto.pay_status),

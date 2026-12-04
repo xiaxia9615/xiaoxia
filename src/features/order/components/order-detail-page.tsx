@@ -155,17 +155,17 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                 </Button>
               )}
               
-              {order.status === "paid" && (
+              {order.is_provider && order.status === "paid" && (
                 <Button className="flex-1 rounded" disabled={actionLoading} onClick={() => handleAction("accept")}>
                   接单
                 </Button>
               )}
-              {order.status === "accepted" && (
+              {order.is_provider && order.status === "accepted" && (
                 <Button className="flex-1 rounded" disabled={actionLoading} onClick={() => handleAction("deliver")}>
                   交付服务
                 </Button>
               )}
-              {order.status === "delivered" && (
+              {order.is_buyer && order.status === "delivered" && (
                 <Button className="flex-1 rounded" disabled={actionLoading} onClick={() => handleAction("confirm")}>
                   确认验收
                 </Button>

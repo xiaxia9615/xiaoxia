@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Order;
 
-use App\Modules\Order\Models\Order;
-use App\Modules\Product\Models\Product;
-use App\Modules\User\Models\User;
-use Database\Factories\UserFactory;
-use Database\Factories\ProductFactory;
 use App\Modules\Order\Enums\OrderStatus;
+use App\Modules\Order\Models\Order;
+use App\Modules\Wallet\Contracts\WalletContract;
+use Database\Factories\ProductFactory;
+use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,13 +20,13 @@ class SkillOrderTest extends TestCase
     {
         $buyer = UserFactory::new()->create();
         // 初始化平台账户余额，确保分账时账本不报错
-        app(\App\Modules\Wallet\Contracts\WalletContract::class)->record('order_commission', 999, [
+        app(WalletContract::class)->record('order_commission', 999, [
             ['owner_type' => 'platform', 'owner_id' => 0, 'account_type' => 'platform', 'direction' => 'credit', 'amount' => 1000],
         ]);
         $provider = UserFactory::new()->create();
         $product = ProductFactory::new()->create(['type' => 1, 'user_id' => $provider->id]);
         $order = Order::create([
-            'order_no' => 'TEST' . time(),
+            'order_no' => 'TEST'.time(),
             'user_id' => $buyer->id,
             'product_id' => $product->id,
             'amount' => 100,

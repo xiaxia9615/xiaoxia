@@ -10,6 +10,9 @@ const STATUS_NAMES: Record<string, string> = {
   "2": "待收货",
   "3": "已完成",
   "4": "已取消",
+  "5": "已退款",
+  "6": "已接单",
+  "7": "已交付",
 };
 
 function statusText(status?: number): string {

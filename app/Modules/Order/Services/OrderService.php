@@ -404,7 +404,7 @@ final class OrderService
     {
         return DB::transaction(function () use ($orderId, $userId): Order {
             $order = $this->transitionSkillStatus($orderId, $userId, OrderStatus::Completed);
-            
+
             // 验收通过后，对技能单进行资金分账结算
             try {
                 $this->settleCommission($order);
@@ -414,7 +414,7 @@ final class OrderService
                     'error' => $e->getMessage(),
                 ]);
             }
-            
+
             return $order;
         });
     }

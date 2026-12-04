@@ -8,9 +8,11 @@ use App\Modules\Cart\Models\CartItem;
 use App\Modules\Order\Enums\OrderStatus;
 use App\Modules\Order\Models\Order;
 use App\Modules\Order\Services\OrderService;
+use App\Modules\Product\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
+use Throwable;
 
 final class OrderController
 {
@@ -245,6 +247,8 @@ final class OrderController
         $status = match ($order->status) {
             OrderStatus::Pending => 'pending',
             OrderStatus::Paid, OrderStatus::PendingShipment, OrderStatus::Completed => 'paid',
+            OrderStatus::Accepted => 'accepted',
+            OrderStatus::Delivered => 'delivered',
             OrderStatus::Cancelled => 'cancelled',
             OrderStatus::Refunded => 'refunded',
         };
@@ -286,12 +290,27 @@ final class OrderController
      */
     public function show(Request $request, int $id): JsonResponse
     {
-        $order = Order::where('user_id', $request->user()->id)->findOrFail($id);
+        $userId = (int) $request->user()->id;
 
-        // 主动查单兜底：同步订单状态后再返回
-        $order = $this->service->syncOrderStatus($order->id, (int) $request->user()->id);
+        // 允许买家或服务提供者（商品所有者）查看订单
+        $order = Order::where('user_id', $userId)
+            ->orWhereHas('product', function ($q) use ($userId) {
+                $q->where('user_id', $userId);
+            })->findOrFail($id);
 
-        return response()->json(['code' => 0, 'msg' => 'ok', 'data' => $this->toDetailPayload($order)]);
+        // 主动查单兜底：同步订单状态后再返回（只有买家才有权触发）
+        if ($order->user_id === $userId) {
+            $order = $this->service->syncOrderStatus($order->id, $userId);
+        }
+
+        $payload = $this->toDetailPayload($order);
+
+        // 注入当前用户身份
+        $payload['is_buyer'] = $order->user_id === $userId;
+        $product = Product::find($order->product_id);
+        $payload['is_provider'] = $product && $product->user_id === $userId;
+
+        return response()->json(['code' => 0, 'msg' => 'ok', 'data' => $payload]);
     }
 
     /**
@@ -423,17 +442,19 @@ final class OrderController
             OrderStatus::Completed => 3,
             OrderStatus::Cancelled => 4,
             OrderStatus::Refunded => 5,
+            OrderStatus::Accepted => 6,
+            OrderStatus::Delivered => 7,
         };
     }
 
     /**
      * 开发者接单（技能服务专用）
      */
-
     public function accept(int $id, OrderService $service): JsonResponse
     {
         try {
             $service->acceptOrder($id, auth()->id());
+
             return response()->json(['code' => 0, 'msg' => 'ok']);
         } catch (Throwable $e) {
             return response()->json(['code' => 400, 'msg' => $e->getMessage()], 400);
@@ -444,6 +465,7 @@ final class OrderController
     {
         try {
             $service->deliverOrder($id, auth()->id());
+
             return response()->json(['code' => 0, 'msg' => 'ok']);
         } catch (Throwable $e) {
             return response()->json(['code' => 400, 'msg' => $e->getMessage()], 400);
@@ -454,6 +476,7 @@ final class OrderController
     {
         try {
             $service->confirmOrder($id, auth()->id());
+
             return response()->json(['code' => 0, 'msg' => 'ok']);
         } catch (Throwable $e) {
             return response()->json(['code' => 400, 'msg' => $e->getMessage()], 400);
