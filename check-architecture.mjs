@@ -22,7 +22,6 @@ const failures = [];
  */
 const HISTORICAL_VIOLATION_WHITELIST = new Set([
   "src/routes/admin/queue-monitor.tsx",
-  "src/routes/admin/skill-reviews.tsx",
   "src/routes/admin/skills.tsx",
 ]);
 
@@ -55,6 +54,7 @@ const ROUTE_LINE_BUDGET = {
   "src/routes/pay-self-check.tsx": 30,
   "src/routes/admin/system.tsx": 40,
   "src/routes/admin/orders.tsx": 40,
+  "src/routes/admin/skill-reviews.tsx": 40,
 };
 const oversizeRoutes = [];
 
