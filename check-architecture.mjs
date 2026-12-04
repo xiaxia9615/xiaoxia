@@ -20,9 +20,7 @@ const failures = [];
  * 历史架构违规豁免名单（计划内拆分，见技术债 issue）。
  * 这些文件在拆分完成前不阻塞 CI；新文件不得加入此名单。
  */
-const HISTORICAL_VIOLATION_WHITELIST = new Set([
-  "src/routes/admin/skills.tsx",
-]);
+const HISTORICAL_VIOLATION_WHITELIST = new Set();
 
 /** 判断一条 failure 是否属于已豁免的历史违规文件。 */
 function isWhitelisted(failure) {
@@ -57,6 +55,7 @@ const ROUTE_LINE_BUDGET = {
   "src/routes/admin/ledger.tsx": 40,
   "src/routes/admin/wallets.tsx": 40,
   "src/routes/admin/queue-monitor.tsx": 40,
+  "src/routes/admin/skills.tsx": 40,
 };
 const oversizeRoutes = [];
 
