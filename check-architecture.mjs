@@ -24,7 +24,6 @@ const HISTORICAL_VIOLATION_WHITELIST = new Set([
   "src/routes/admin/queue-monitor.tsx",
   "src/routes/admin/skill-reviews.tsx",
   "src/routes/admin/skills.tsx",
-  "src/routes/admin/system.tsx",
 ]);
 
 /** 判断一条 failure 是否属于已豁免的历史违规文件。 */
@@ -54,6 +53,7 @@ const ROUTE_LINE_BUDGET = {
   "src/routes/orders.tsx": 40,
   "src/routes/assistant.tsx": 30,
   "src/routes/pay-self-check.tsx": 30,
+  "src/routes/admin/system.tsx": 40,
 };
 const oversizeRoutes = [];
 
