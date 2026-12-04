@@ -7,6 +7,7 @@ import { useRequireLogin } from "@/features/account/use-require-login";
 import { SiteLayout } from "@/components/site/layout";
 import { Skeleton } from "@/components/ui/skeleton";
 import { fetchIntegral } from "@/lib/api";
+import { formatMilliAmount } from "@/lib/utils";
 
 export const Route = createFileRoute("/integral")({
   beforeLoad: requireAuth,
@@ -45,7 +46,7 @@ function Integral() {
                   <span className="text-xs">余额</span>
                 </div>
                 <p className="mt-2 font-display text-2xl font-semibold text-foreground">
-                  ¥{data.balance.toFixed(2)}
+                  {formatMilliAmount(data.balance)}
                 </p>
               </div>
 
@@ -55,7 +56,7 @@ function Integral() {
                   <span className="text-xs">冻结</span>
                 </div>
                 <p className="mt-2 font-display text-2xl font-semibold text-foreground">
-                  ¥{data.frozen_balance.toFixed(2)}
+                  {formatMilliAmount(data.frozen_balance)}
                 </p>
               </div>
 
