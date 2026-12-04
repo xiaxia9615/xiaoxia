@@ -15,6 +15,7 @@ export interface OrderDto {
   total_amount?: number;
   pay_amount?: number;
   order_status?: number;
+  status?: string;
   status_name?: string;
   add_time?: number;
 }
@@ -31,6 +32,7 @@ export interface OrderItem {
   total_amount?: number;
   pay_amount?: number;
   order_status?: number;
+  status?: string;
   status_name?: string;
   add_time?: number;
   created_at: string;
@@ -50,6 +52,7 @@ export function toOrderItem(dto: OrderDto): OrderItem {
     total_amount: dto.total_amount,
     pay_amount: dto.pay_amount,
     order_status: dto.order_status,
+    status: dto.status,
     status_name: dto.status_name,
     add_time: dto.add_time,
     created_at: fmtTime(dto.add_time),
@@ -94,6 +97,7 @@ export interface OrderDetailDto {
   id?: number;
   order_sn?: string;
   order_status?: number;
+  status?: string;
   status_name?: string;
   pay_status?: number;
   nature?: string;
@@ -127,6 +131,7 @@ export interface OrderDetailData {
   id: number;
   order_sn: string;
   order_status: number;
+  status: string;
   status_name: string;
   pay_status: number;
   nature: string;
@@ -159,6 +164,7 @@ export function toOrderDetail(dto: OrderDetailDto): OrderDetailData {
     order_sn: dto.order_sn ?? "",
     order_status: num(dto.order_status),
     status_name: dto.status_name ?? "",
+    status: dto.status ?? "",
     pay_status: num(dto.pay_status),
     nature: dto.nature ?? "physical",
     tracking_no: dto.tracking_no ?? "",
@@ -199,6 +205,33 @@ export async function deleteOrder(orderId: number): Promise<boolean> {
       method: "POST",
       body,
     });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function acceptOrder(orderId: number): Promise<boolean> {
+  try {
+    await request(`/v1/orders/${orderId}/accept`, { auth: true, method: "POST" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function deliverOrder(orderId: number): Promise<boolean> {
+  try {
+    await request(`/v1/orders/${orderId}/deliver`, { auth: true, method: "POST" });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function confirmOrder(orderId: number): Promise<boolean> {
+  try {
+    await request(`/v1/orders/${orderId}/confirm`, { auth: true, method: "POST" });
     return true;
   } catch {
     return false;

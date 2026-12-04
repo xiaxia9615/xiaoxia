@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, MapPin, Package, Receipt, Truck } from "lucide-react";
 import { SiteLayout } from "@/components/site/layout";
@@ -15,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { formatPrice } from "@/data/products";
 import { AppImage } from "@/components/system/app-image";
 import { useOrderDetail } from "../use-order-detail";
+import { acceptOrder, deliverOrder, confirmOrder } from "@/lib/api/orders";
 
 /** 订单详情页：业务逻辑在 useOrderDetail，组件只负责渲染。 */
 export function OrderDetailPage({ orderId }: { orderId: string }) {
@@ -33,6 +35,28 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
 
   const isPending = order?.order_status === 0;
   const isVirtual = order?.nature === "virtual";
+
+  const [actionLoading, setActionLoading] = useState(false);
+
+  const handleAction = async (action: "accept" | "deliver" | "confirm") => {
+    if (!order) return;
+    setActionLoading(true);
+    try {
+      let ok = false;
+      if (action === "accept") ok = await acceptOrder(order.id);
+      else if (action === "deliver") ok = await deliverOrder(order.id);
+      else if (action === "confirm") ok = await confirmOrder(order.id);
+      
+      if (ok) {
+        window.location.reload();
+      } else {
+        alert("操作失败，可能状态已变更或无权操作");
+      }
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
 
   return (
     <SiteLayout>
@@ -130,6 +154,23 @@ export function OrderDetailPage({ orderId }: { orderId: string }) {
                   <Receipt className="size-4" /> 去支付
                 </Button>
               )}
+              
+              {order.status === "paid" && (
+                <Button className="flex-1 rounded" disabled={actionLoading} onClick={() => handleAction("accept")}>
+                  接单
+                </Button>
+              )}
+              {order.status === "accepted" && (
+                <Button className="flex-1 rounded" disabled={actionLoading} onClick={() => handleAction("deliver")}>
+                  交付服务
+                </Button>
+              )}
+              {order.status === "delivered" && (
+                <Button className="flex-1 rounded" disabled={actionLoading} onClick={() => handleAction("confirm")}>
+                  确认验收
+                </Button>
+              )}
+
               {isPending && (
                 <Button variant="outline" className="flex-1 rounded" disabled={cancelMut.isPending} onClick={() => cancelMut.mutate()}>
                   取消订单
