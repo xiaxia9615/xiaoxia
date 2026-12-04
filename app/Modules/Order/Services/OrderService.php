@@ -359,6 +359,14 @@ final class OrderService
     }
 
     /**
+     * 判断指定用户是否为订单商品的服务提供者（商品软删除后仍可判定）。
+     */
+    public function isProvider(Order $order, int $userId): bool
+    {
+        return $userId > 0 && $this->developerIdOf($order) === $userId;
+    }
+
+    /**
      * 生成订单号：日期(YYYYMMDD) + 8位随机数字序列
      */
     private function generateOrderNo(): string

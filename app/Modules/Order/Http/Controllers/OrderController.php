@@ -8,7 +8,6 @@ use App\Modules\Cart\Models\CartItem;
 use App\Modules\Order\Enums\OrderStatus;
 use App\Modules\Order\Models\Order;
 use App\Modules\Order\Services\OrderService;
-use App\Modules\Product\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -307,8 +306,7 @@ final class OrderController
 
         // 注入当前用户身份
         $payload['is_buyer'] = $order->user_id === $userId;
-        $product = Product::find($order->product_id);
-        $payload['is_provider'] = $product && $product->user_id === $userId;
+        $payload['is_provider'] = $this->service->isProvider($order, $userId);
 
         return response()->json(['code' => 0, 'msg' => 'ok', 'data' => $payload]);
     }
