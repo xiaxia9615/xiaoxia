@@ -132,7 +132,8 @@ final class LedgerService implements LedgerContract
         float $cost,
         int $inputTokens,
         int $outputTokens,
+        ?string $requestId = null,
     ): void {
-        $this->deductions->record($userId, $providerId, $cost, $inputTokens, $outputTokens);
+        $this->deductions->record($userId, $providerId, $cost, $inputTokens, $outputTokens, $requestId);
     }
 }

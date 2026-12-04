@@ -45,6 +45,8 @@ interface LedgerContract
 
     /**
      * 写入一条 AI 用量扣费流水（须与扣款在同一事务内调用）。
+     *
+     * @param  string|null  $requestId  可选幂等键；重复时由底层服务捕获唯一约束并跳过。
      */
     public function recordAiUsage(
         int $userId,
@@ -52,5 +54,6 @@ interface LedgerContract
         float $cost,
         int $inputTokens,
         int $outputTokens,
+        ?string $requestId = null,
     ): void;
 }

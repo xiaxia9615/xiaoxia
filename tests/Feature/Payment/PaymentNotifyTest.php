@@ -101,7 +101,9 @@ class PaymentNotifyTest extends TestCase
 
     public function test_notify_rejects_invalid_signature(): void
     {
-        $this->app->bind(PaymentGatewayInterface::class, function () {
+        // 回调按 URL 通道选择网关，因此替换点从全局接口绑定改为通道级覆盖。
+        // 若仍绑 PaymentGatewayInterface::class，回调会走工厂默认网关，替身不会被使用。
+        $this->app->bind('payment.gateway.mock', function () {
             return new class implements PaymentGatewayInterface
             {
                 public function transfer(string $account, int $amountInCents): bool
@@ -114,7 +116,7 @@ class PaymentNotifyTest extends TestCase
                     return [];
                 }
 
-                public function verifyNotify(array $payload): array
+                public function verifyNotify(array $payload, array $headers = [], ?string $rawBody = null): array
                 {
                     return ['verified' => false, 'order_no' => '', 'amount_in_cents' => 0];
                 }

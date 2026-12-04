@@ -163,10 +163,14 @@ Route::middleware('uid.auth')->prefix('v1')->group(function (): void {
         Route::patch('admin/products/{id}/status', [AdminProductController::class, 'apiToggleStatus'])->whereNumber('id');
         Route::post('admin/products/{id}/force-archive', [AdminProductController::class, 'apiForceArchive'])->whereNumber('id');
         Route::post('admin/products/upload-cover', [AdminProductCoverController::class, 'store']);
-        Route::get('admin/finance/recharges', [AdminFinanceController::class, 'apiRecharges']);
-        Route::get('admin/finance/withdrawals', [AdminFinanceController::class, 'apiWithdrawals']);
-        Route::post('admin/finance/withdrawals/{id}/approve', [AdminFinanceController::class, 'apiApprove'])->whereNumber('id');
-        Route::post('admin/finance/withdrawals/{id}/reject', [AdminFinanceController::class, 'apiReject'])->whereNumber('id');
+        // 财务专属：叠加 finance 中间件（is_finance 或 is_super_admin），与 admin 形成双层校验。
+        // 无此中间件时任何管理员都能审批提现出账，职责分离形同虚设。
+        Route::middleware('finance')->group(function (): void {
+            Route::get('admin/finance/recharges', [AdminFinanceController::class, 'apiRecharges']);
+            Route::get('admin/finance/withdrawals', [AdminFinanceController::class, 'apiWithdrawals']);
+            Route::post('admin/finance/withdrawals/{id}/approve', [AdminFinanceController::class, 'apiApprove'])->whereNumber('id');
+            Route::post('admin/finance/withdrawals/{id}/reject', [AdminFinanceController::class, 'apiReject'])->whereNumber('id');
+        });
 
         // AI 供应商（api_key 脱敏输出，留空保留原值）
         Route::get('admin/ai-providers', [AdminAiProviderController::class, 'apiIndex']);

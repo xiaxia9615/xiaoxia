@@ -21,9 +21,11 @@ final class ExecuteSkillAction
      *
      * 调用失败时异常由 AiExecutionContract 原样向上抛出，保持原有 API 错误处理不变。
      *
+     * @param  string|null  $requestId  可选幂等键，透传至 AiUsageRecorded 事件，
+     *                                  用于 ai_usage_deductions 表去重保护。
      * @return array<string, mixed>
      */
-    public function execute(int $userId, string $prompt): array
+    public function execute(int $userId, string $prompt, ?string $requestId = null): array
     {
         $result = $this->aiExecution->execute($prompt);
 
@@ -33,6 +35,7 @@ final class ExecuteSkillAction
             cost: $result['cost'],
             inputTokens: $result['input_tokens'],
             outputTokens: $result['output_tokens'],
+            requestId: $requestId,
         ));
 
         return $result;

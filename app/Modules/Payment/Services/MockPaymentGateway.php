@@ -43,7 +43,7 @@ final class MockPaymentGateway implements PaymentGatewayInterface
         return ['paid' => false, 'trade_status' => 'WAIT_BUYER_PAY', 'raw' => []];
     }
 
-    public function verifyNotify(array $payload): array
+    public function verifyNotify(array $payload, array $headers = [], ?string $rawBody = null): array
     {
         Log::info('MockPaymentGateway verifyNotify', [
             'payload' => $payload,

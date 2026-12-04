@@ -27,10 +27,15 @@ interface PaymentGatewayInterface
     /**
      * 验证回调通知签名并解析订单数据。
      *
-     * @param  array  $payload  回调原始数据
+     * 微信 V3 的签名基于「原始报文 + Wechatpay-* 签名头」，只传解析后的数组无法验签，
+     * 因此提供 $rawBody / $headers 两个可选入参；支付宝按参数排序验签，数组已足够。
+     *
+     * @param  array  $payload  回调数据（控制器解析后的数组）
+     * @param  array<string, mixed>  $headers  原始请求头，键名大小写不敏感
+     * @param  string|null  $rawBody  原始报文，null 表示调用方未提供（微信通道将验签失败）
      * @return array{verified: bool, order_no: string, amount_in_cents: int}
      */
-    public function verifyNotify(array $payload): array;
+    public function verifyNotify(array $payload, array $headers = [], ?string $rawBody = null): array;
 
     /**
      * 主动查询订单支付状态（同步查单兜底）。

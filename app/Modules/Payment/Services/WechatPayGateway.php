@@ -100,16 +100,40 @@ final class WechatPayGateway implements PaymentGatewayInterface
         ];
     }
 
-    public function verifyNotify(array $payload): array
+    public function verifyNotify(array $payload, array $headers = [], ?string $rawBody = null): array
     {
-        try {
-            $collection = $this->payClient()->callback($payload);
-        } catch (Throwable) {
+        // 微信 V3 验签依据是「原始报文 + Wechatpay-* 签名头」，只传解析后的数组时
+        // SDK 会因签名为空直接抛 SIGN_EMPTY，导致回调 100% 失败。
+        if ($rawBody === null || $headers === []) {
+            Log::warning('WechatPayGateway verifyNotify missing raw body or headers', [
+                'has_body' => $rawBody !== null,
+                'header_count' => count($headers),
+            ]);
+
             return ['verified' => false, 'order_no' => '', 'amount_in_cents' => 0];
         }
 
-        $orderNo = $collection->get('out_trade_no', '');
-        $amount = $collection->get('amount', []);
+        try {
+            $collection = $this->payClient()->callback([
+                'body' => $rawBody,
+                'headers' => $headers,
+            ]);
+        } catch (Throwable $e) {
+            // 区分配置缺失 / 签名非法 / 解密失败，线上回调异常时才有排查线索
+            Log::warning('WechatPayGateway verifyNotify failed', [
+                'error' => $e->getMessage(),
+                'exception' => $e::class,
+            ]);
+
+            return ['verified' => false, 'order_no' => '', 'amount_in_cents' => 0];
+        }
+
+        // SDK 将解密后的业务报文放在 resource.ciphertext 下（CallbackPlugin 的装配结果），
+        // 顶层并没有 out_trade_no / amount 字段。
+        $resource = $collection->get('resource', []);
+        $decrypted = is_array($resource) ? ($resource['ciphertext'] ?? []) : [];
+        $orderNo = is_array($decrypted) ? ($decrypted['out_trade_no'] ?? '') : '';
+        $amount = is_array($decrypted) ? ($decrypted['amount'] ?? []) : [];
         $amountInCents = is_array($amount) ? (int) ($amount['total'] ?? 0) : 0;
 
         return [

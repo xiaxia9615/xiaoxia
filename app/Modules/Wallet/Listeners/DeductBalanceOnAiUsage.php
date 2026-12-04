@@ -52,6 +52,7 @@ final readonly class DeductBalanceOnAiUsage
                 $event->cost,
                 $event->inputTokens,
                 $event->outputTokens,
+                $event->requestId,
             );
         });
     }

@@ -113,11 +113,18 @@ final class AlipayGateway implements PaymentGatewayInterface
         }
     }
 
-    public function verifyNotify(array $payload): array
+    public function verifyNotify(array $payload, array $headers = [], ?string $rawBody = null): array
     {
+        // 支付宝走「参数排序 + 证书 RSA 验签」，数组载荷已足够，$headers/$rawBody 仅为接口兼容
         try {
             $collection = $this->payClient()->callback($payload);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            // 配置缺失、签名非法、证书过期都会落到这里，不记日志线上无从排查
+            Log::warning('AlipayGateway verifyNotify failed', [
+                'error' => $e->getMessage(),
+                'exception' => $e::class,
+            ]);
+
             return ['verified' => false, 'order_no' => '', 'amount_in_cents' => 0];
         }
 

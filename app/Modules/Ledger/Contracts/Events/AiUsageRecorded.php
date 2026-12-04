@@ -12,5 +12,6 @@ final readonly class AiUsageRecorded
         public float $cost,
         public int $inputTokens,
         public int $outputTokens,
+        public ?string $requestId = null,
     ) {}
 }
