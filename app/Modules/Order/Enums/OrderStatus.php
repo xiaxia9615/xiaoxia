@@ -9,6 +9,8 @@ enum OrderStatus: string
     case Pending = 'pending';
     case Paid = 'paid';
     case PendingShipment = 'pending_shipment';
+    case Accepted = 'accepted';
+    case Delivered = 'delivered';
     case Cancelled = 'cancelled';
     case Completed = 'completed';
     case Refunded = 'refunded';
@@ -47,6 +49,30 @@ enum OrderStatus: string
     }
 
     /**
+     * 是否可接单：仅已支付的人工技能订单可接单
+     */
+    public function canAccept(): bool
+    {
+        return $this === self::Paid;
+    }
+
+    /**
+     * 是否可交付：仅已接单的技能订单可交付
+     */
+    public function canDeliver(): bool
+    {
+        return $this === self::Accepted;
+    }
+
+    /**
+     * 是否可验收：仅已交付的技能订单可验收
+     */
+    public function canConfirm(): bool
+    {
+        return $this === self::Delivered;
+    }
+
+    /**
      * 中文标签
      */
     public function label(): string
@@ -55,6 +81,8 @@ enum OrderStatus: string
             self::Pending => '待支付',
             self::Paid => '已支付',
             self::PendingShipment => '待发货',
+            self::Accepted => '已接单',
+            self::Delivered => '待验收',
             self::Cancelled => '已取消',
             self::Completed => '已完成',
             self::Refunded => '已退款',

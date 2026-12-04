@@ -232,6 +232,11 @@ final class OrderService
     /** 支付宝异步回调更新订单状态时调用 */
     private function autoDeliverVirtualOrder(Order $order, Product $product): void
     {
+        // 人工技能服务（type=1）不自动发货/发额度，订单状态停留在 Paid 等待接单
+        if ($product->type === 1) {
+            return;
+        }
+
         $lock = Cache::lock("virtual_deliver:{$order->id}", 30);
 
         if (! $lock->get()) {
@@ -379,5 +384,50 @@ final class OrderService
                 }
             }
         } while (true);
+    }
+
+    public function acceptOrder(int $orderId, int $userId): Order
+    {
+        return $this->transitionSkillStatus($orderId, $userId, OrderStatus::Accepted);
+    }
+
+    public function deliverOrder(int $orderId, int $userId): Order
+    {
+        return $this->transitionSkillStatus($orderId, $userId, OrderStatus::Delivered);
+    }
+
+    public function confirmOrder(int $orderId, int $userId): Order
+    {
+        return $this->transitionSkillStatus($orderId, $userId, OrderStatus::Completed);
+    }
+
+    private function transitionSkillStatus(int $orderId, int $userId, OrderStatus $targetStatus): Order
+    {
+        $order = Order::findOrFail($orderId);
+
+        if ($targetStatus === OrderStatus::Completed) {
+            if ($order->user_id !== $userId) {
+                throw new RuntimeException('只有买家可以验收');
+            }
+            if (! $order->status->canConfirm()) {
+                throw new RuntimeException('当前订单状态不允许验收');
+            }
+        } else {
+            $product = Product::find($order->product_id);
+            if (! $product || $product->user_id !== $userId) {
+                throw new RuntimeException('只有服务提供者可以操作');
+            }
+            if ($targetStatus === OrderStatus::Accepted && ! $order->status->canAccept()) {
+                throw new RuntimeException('当前订单状态不允许接单');
+            }
+            if ($targetStatus === OrderStatus::Delivered && ! $order->status->canDeliver()) {
+                throw new RuntimeException('当前订单状态不允许交付');
+            }
+        }
+
+        $order->status = $targetStatus;
+        $order->save();
+
+        return $order;
     }
 }

@@ -137,6 +137,9 @@ Route::middleware('uid.auth')->prefix('v1')->group(function (): void {
     Route::get('orders', [OrderController::class, 'index']);
     Route::get('orders/{id}', [OrderController::class, 'show'])->whereNumber('id');
     Route::get('orders/{id}/status', [OrderController::class, 'status'])->whereNumber('id');
+    Route::post('orders/{id}/accept', [OrderController::class, 'accept']);
+    Route::post('orders/{id}/deliver', [OrderController::class, 'deliver']);
+    Route::post('orders/{id}/confirm', [OrderController::class, 'confirm']);
 
     // Admin（管理员接口，仅管理员可用：admin 中间件校验 is_admin）
     Route::middleware('admin')->group(function (): void {

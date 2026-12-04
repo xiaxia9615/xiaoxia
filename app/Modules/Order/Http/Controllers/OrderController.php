@@ -425,4 +425,38 @@ final class OrderController
             OrderStatus::Refunded => 5,
         };
     }
+
+    /**
+     * 开发者接单（技能服务专用）
+     */
+
+    public function accept(int $id, OrderService $service): JsonResponse
+    {
+        try {
+            $service->acceptOrder($id, auth()->id());
+            return response()->json(['code' => 0, 'msg' => 'ok']);
+        } catch (Throwable $e) {
+            return response()->json(['code' => 400, 'msg' => $e->getMessage()], 400);
+        }
+    }
+
+    public function deliver(int $id, OrderService $service): JsonResponse
+    {
+        try {
+            $service->deliverOrder($id, auth()->id());
+            return response()->json(['code' => 0, 'msg' => 'ok']);
+        } catch (Throwable $e) {
+            return response()->json(['code' => 400, 'msg' => $e->getMessage()], 400);
+        }
+    }
+
+    public function confirm(int $id, OrderService $service): JsonResponse
+    {
+        try {
+            $service->confirmOrder($id, auth()->id());
+            return response()->json(['code' => 0, 'msg' => 'ok']);
+        } catch (Throwable $e) {
+            return response()->json(['code' => 400, 'msg' => $e->getMessage()], 400);
+        }
+    }
 }
