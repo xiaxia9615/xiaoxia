@@ -54,6 +54,7 @@ const ROUTE_LINE_BUDGET = {
   "src/routes/assistant.tsx": 30,
   "src/routes/pay-self-check.tsx": 30,
   "src/routes/admin/system.tsx": 40,
+  "src/routes/admin/orders.tsx": 40,
 };
 const oversizeRoutes = [];
 
