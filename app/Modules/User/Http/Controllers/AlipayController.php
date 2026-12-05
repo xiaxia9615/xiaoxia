@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\User\Http\Controllers;
 
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -36,10 +37,15 @@ final class AlipayController
             return response()->json(['code' => 1, 'message' => '支付宝登录配置异常'], 500);
         }
 
+        // OAuth CSRF 防护：生成一次性 state 存入 session，回调时校验
+        $state = bin2hex(random_bytes(20));
+        session(['alipay_oauth_state' => $state]);
+
         $url = 'https://openauth.alipay.com/oauth2/publicAppAuthorize.htm'
             .'?app_id='.urlencode($appId)
             .'&scope=auth_user'
-            .'&redirect_uri='.urlencode($redirectUri);
+            .'&redirect_uri='.urlencode($redirectUri)
+            .'&state='.urlencode($state);
 
         return redirect($url);
     }
@@ -49,6 +55,15 @@ final class AlipayController
      */
     public function callback(Request $request): RedirectResponse|JsonResponse
     {
+        // OAuth CSRF 防护：校验并消费一次性 state
+        $state = (string) $request->query('state', '');
+        $expectedState = (string) $request->session()->pull('alipay_oauth_state', '');
+        if ($expectedState === '' || $state === '' || ! hash_equals($expectedState, $state)) {
+            Log::warning('Alipay callback state mismatch', ['state_present' => $state !== '']);
+
+            return response()->json(['code' => 1, 'message' => '授权状态校验失败，请重新登录'], 400);
+        }
+
         $authCode = $request->query('auth_code');
 
         if (! $authCode) {
@@ -74,27 +89,7 @@ final class AlipayController
             return response()->json(['code' => 1, 'message' => '支付宝授权异常，请重试'], 500);
         }
 
-        $user = User::where('provider', self::PROVIDER)
-            ->where('provider_id', $userId)
-            ->first();
-
-        if (! $user) {
-            $user = User::create([
-                'name' => $nickName,
-                'email' => null,
-                'password' => null,
-                'provider' => self::PROVIDER,
-                'provider_id' => $userId,
-                'avatar' => $avatar,
-            ]);
-            // is_active 和 status 在 $guarded 中，create 无法批量赋值，需显式设置
-            $user->is_active = true;
-            $user->status = 1;
-            $user->save();
-        } else {
-            $user->avatar = $avatar;
-            $user->save();
-        }
+        $user = $this->resolveOAuthUser($userId, $nickName, $avatar);
 
         if (! $user->is_active || (int) $user->status !== 1) {
             return response()->json(['code' => 1, 'message' => 'account disabled'], 403);
@@ -103,6 +98,59 @@ final class AlipayController
         $token = $user->createToken('api')->plainTextToken;
 
         return redirect(self::FRONTEND_CALLBACK.'?token='.$token.'&redirect=/');
+    }
+
+    /**
+     * 解析（或创建）支付宝身份对应的用户。
+     *
+     * 并发保护：users 表 (provider, provider_id) 上有唯一索引，两个并发回调
+     * 可能同时走到创建分支；后者会触发唯一键冲突，此时回查一次即可拿到
+     * 先创建成功的记录，避免把 500 直接抛给用户。
+     *
+     * @throws QueryException 非唯一键冲突的数据库异常原样抛出
+     */
+    private function resolveOAuthUser(string $providerId, string $nickName, ?string $avatar): User
+    {
+        $user = User::where('provider', self::PROVIDER)
+            ->where('provider_id', $providerId)
+            ->first();
+
+        if ($user !== null) {
+            if ($avatar !== null) {
+                $user->avatar = $avatar;
+                $user->save();
+            }
+
+            return $user;
+        }
+
+        try {
+            $user = User::create([
+                'name' => $nickName,
+                'email' => null,
+                'password' => null,
+                'provider' => self::PROVIDER,
+                'provider_id' => $providerId,
+                'avatar' => $avatar,
+            ]);
+            // is_active 和 status 在 $guarded 中，create 无法批量赋值，需显式设置
+            $user->is_active = true;
+            $user->status = 1;
+            $user->save();
+
+            return $user;
+        } catch (QueryException $e) {
+            // 23000: 唯一键冲突（并发下重复创建），回查先创建的记录
+            $user = User::where('provider', self::PROVIDER)
+                ->where('provider_id', $providerId)
+                ->first();
+
+            if ($user === null) {
+                throw $e;
+            }
+
+            return $user;
+        }
     }
 
     /**

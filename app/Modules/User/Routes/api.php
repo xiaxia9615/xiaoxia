@@ -20,8 +20,8 @@ Route::middleware('api')->prefix('api/v1/auth')->group(function (): void {
     Route::post('/wechat-mini-login', [WechatMiniController::class, 'login'])->middleware('throttle.user_or_ip:login_per_minute');
     Route::get('/redirect/{provider}', [SocialiteController::class, 'redirect'])->where('provider', 'github|weixin')->middleware(StartSession::class);
     Route::get('/callback/{provider}', [SocialiteController::class, 'callback'])->where('provider', 'github|weixin')->middleware(StartSession::class);
-    Route::get('/redirect/alipay', [AlipayController::class, 'redirect']);
-    Route::get('/callback/alipay', [AlipayController::class, 'callback']);
+    Route::get('/redirect/alipay', [AlipayController::class, 'redirect'])->middleware(StartSession::class);
+    Route::get('/callback/alipay', [AlipayController::class, 'callback'])->middleware(StartSession::class);
     Route::middleware('uid.auth')->group(function (): void {
         Route::post('/logout', [AuthController::class, 'logout']);
         Route::get('/me', [AuthController::class, 'me']);
