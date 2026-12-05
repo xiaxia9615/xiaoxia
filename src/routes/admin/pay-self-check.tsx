@@ -8,7 +8,7 @@ const PaySelfCheckPage = lazy(() =>
 );
 
 /** 支付自检终端：路由只解析登录态并渲染，自检状态机在 features/payment/self-check。 */
-export const Route = createFileRoute("/pay-self-check")({
+export const Route = createFileRoute("/admin/pay-self-check")({
   beforeLoad: requireAuth,
   component: PaySelfCheckRoute,
 });

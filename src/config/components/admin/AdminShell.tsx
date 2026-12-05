@@ -40,6 +40,7 @@ const ADMIN_MENU_GROUPS: AdminMenuGroup[] = [
     key: "trade",
     label: "交易",
     items: [
+      { to: "/admin/pay-self-check", label: "支付自检" },
       { to: "/admin/orders", label: "订单" },
       { to: "/admin/products", label: "商品" },
       { to: "/admin/categories", label: "分类" },

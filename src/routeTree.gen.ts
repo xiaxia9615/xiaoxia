@@ -25,7 +25,6 @@ import { Route as IntegralRouteImport } from './routes/integral'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as OrdersRouteImport } from './routes/orders'
-import { Route as PaySelfCheckRouteImport } from './routes/pay-self-check'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SkillsRouteImport } from './routes/skills'
@@ -39,6 +38,7 @@ import { Route as AdminCategoriesRouteImport } from './routes/admin/categories'
 import { Route as AdminFinanceRouteImport } from './routes/admin/finance'
 import { Route as AdminLedgerRouteImport } from './routes/admin/ledger'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
+import { Route as AdminPaySelfCheckRouteImport } from './routes/admin/pay-self-check'
 import { Route as AdminProductsRouteImport } from './routes/admin/products'
 import { Route as AdminQueueMonitorRouteImport } from './routes/admin/queue-monitor'
 import { Route as AdminSkillReviewsRouteImport } from './routes/admin/skill-reviews'
@@ -131,11 +131,6 @@ const OrdersRoute = OrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PaySelfCheckRoute = PaySelfCheckRouteImport.update({
-  id: '/pay-self-check',
-  path: '/pay-self-check',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProductsRoute = ProductsRouteImport.update({
   id: '/products',
   path: '/products',
@@ -199,6 +194,11 @@ const AdminLedgerRoute = AdminLedgerRouteImport.update({
 const AdminOrdersRoute = AdminOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminPaySelfCheckRoute = AdminPaySelfCheckRouteImport.update({
+  id: '/pay-self-check',
+  path: '/pay-self-check',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminProductsRoute = AdminProductsRouteImport.update({
@@ -274,7 +274,6 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/orders': typeof OrdersRoute
-  '/pay-self-check': typeof PaySelfCheckRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/skills': typeof SkillsRoute
@@ -287,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/ledger': typeof AdminLedgerRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/pay-self-check': typeof AdminPaySelfCheckRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/queue-monitor': typeof AdminQueueMonitorRoute
   '/admin/skill-reviews': typeof AdminSkillReviewsRoute
@@ -316,7 +316,6 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/orders': typeof OrdersRoute
-  '/pay-self-check': typeof PaySelfCheckRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/skills': typeof SkillsRoute
@@ -329,6 +328,7 @@ export interface FileRoutesByTo {
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/ledger': typeof AdminLedgerRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/pay-self-check': typeof AdminPaySelfCheckRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/queue-monitor': typeof AdminQueueMonitorRoute
   '/admin/skill-reviews': typeof AdminSkillReviewsRoute
@@ -360,7 +360,6 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/messages': typeof MessagesRoute
   '/orders': typeof OrdersRoute
-  '/pay-self-check': typeof PaySelfCheckRoute
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/skills': typeof SkillsRoute
@@ -373,6 +372,7 @@ export interface FileRoutesById {
   '/admin/finance': typeof AdminFinanceRoute
   '/admin/ledger': typeof AdminLedgerRoute
   '/admin/orders': typeof AdminOrdersRoute
+  '/admin/pay-self-check': typeof AdminPaySelfCheckRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/queue-monitor': typeof AdminQueueMonitorRoute
   '/admin/skill-reviews': typeof AdminSkillReviewsRoute
@@ -405,7 +405,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/messages'
     | '/orders'
-    | '/pay-self-check'
     | '/products'
     | '/profile'
     | '/skills'
@@ -418,6 +417,7 @@ export interface FileRouteTypes {
     | '/admin/finance'
     | '/admin/ledger'
     | '/admin/orders'
+    | '/admin/pay-self-check'
     | '/admin/products'
     | '/admin/queue-monitor'
     | '/admin/skill-reviews'
@@ -447,7 +447,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/messages'
     | '/orders'
-    | '/pay-self-check'
     | '/products'
     | '/profile'
     | '/skills'
@@ -460,6 +459,7 @@ export interface FileRouteTypes {
     | '/admin/finance'
     | '/admin/ledger'
     | '/admin/orders'
+    | '/admin/pay-self-check'
     | '/admin/products'
     | '/admin/queue-monitor'
     | '/admin/skill-reviews'
@@ -490,7 +490,6 @@ export interface FileRouteTypes {
     | '/login'
     | '/messages'
     | '/orders'
-    | '/pay-self-check'
     | '/products'
     | '/profile'
     | '/skills'
@@ -503,6 +502,7 @@ export interface FileRouteTypes {
     | '/admin/finance'
     | '/admin/ledger'
     | '/admin/orders'
+    | '/admin/pay-self-check'
     | '/admin/products'
     | '/admin/queue-monitor'
     | '/admin/skill-reviews'
@@ -534,7 +534,6 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   MessagesRoute: typeof MessagesRoute
   OrdersRoute: typeof OrdersRoute
-  PaySelfCheckRoute: typeof PaySelfCheckRoute
   ProductsRoute: typeof ProductsRoute
   ProfileRoute: typeof ProfileRoute
   SkillsRoute: typeof SkillsRoute
@@ -660,13 +659,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdersRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/pay-self-check': {
-      id: '/pay-self-check'
-      path: '/pay-self-check'
-      fullPath: '/pay-self-check'
-      preLoaderRoute: typeof PaySelfCheckRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/products': {
       id: '/products'
       path: '/products'
@@ -758,6 +750,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOrdersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/pay-self-check': {
+      id: '/admin/pay-self-check'
+      path: '/pay-self-check'
+      fullPath: '/admin/pay-self-check'
+      preLoaderRoute: typeof AdminPaySelfCheckRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/products': {
       id: '/admin/products'
       path: '/products'
@@ -846,6 +845,7 @@ interface AdminRouteChildren {
   AdminFinanceRoute: typeof AdminFinanceRoute
   AdminLedgerRoute: typeof AdminLedgerRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
+  AdminPaySelfCheckRoute: typeof AdminPaySelfCheckRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminQueueMonitorRoute: typeof AdminQueueMonitorRoute
   AdminSkillReviewsRoute: typeof AdminSkillReviewsRoute
@@ -864,6 +864,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminFinanceRoute: AdminFinanceRoute,
   AdminLedgerRoute: AdminLedgerRoute,
   AdminOrdersRoute: AdminOrdersRoute,
+  AdminPaySelfCheckRoute: AdminPaySelfCheckRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminQueueMonitorRoute: AdminQueueMonitorRoute,
   AdminSkillReviewsRoute: AdminSkillReviewsRoute,
@@ -893,7 +894,6 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   MessagesRoute: MessagesRoute,
   OrdersRoute: OrdersRoute,
-  PaySelfCheckRoute: PaySelfCheckRoute,
   ProductsRoute: ProductsRoute,
   ProfileRoute: ProfileRoute,
   SkillsRoute: SkillsRoute,

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { detectPayClient, payQuery, paySubmit, toErrorMessage } from "@/lib/api";
+import { fetchOrders } from "@/lib/api/orders";
 import type { CheckStep, LogLine } from "./types";
 import { INITIAL_STEPS, isMobileNow, nowStamp } from "./helpers";
 
@@ -70,7 +71,15 @@ export function usePaySelfCheck(userLabel: string | null, authLoading: boolean) 
     setStep("pay", { status: "running" });
     const t0 = performance.now();
     try {
-      const pay = await paySubmit({ orderId: 0, payment: "alipay", client });
+      // 动态获取一个真实的待支付订单
+      const { list } = await fetchOrders({ page: 1, limit: 10 });
+      const pendingOrder = list.find(o => o.status === "pending" || o.order_status === 0);
+      
+      if (!pendingOrder) {
+        throw new Error("当前账号没有待支付订单，请先去商城随便下一个单再来自检");
+      }
+
+      const pay = await paySubmit({ orderId: pendingOrder.id, payment: "alipay", client });
       const ms = Math.round(performance.now() - t0);
       setStep("pay", {
         status: "pass",

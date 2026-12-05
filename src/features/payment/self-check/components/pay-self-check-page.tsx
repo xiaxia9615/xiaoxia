@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CheckCircle2, ChevronRight, CircleDashed, Loader2, Play, Terminal, TriangleAlert, XCircle } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import { SiteLayout } from "@/components/site/layout";
+import { AdminPageLayout } from "@/config/components/admin/AdminPageLayout";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ export function PaySelfCheckPage({
   );
 
   return (
-    <SiteLayout>
+    <AdminPageLayout title="支付自检终端" description="开发与运维专用的支付链路诊断工具">
       <div className="mx-auto max-w-3xl px-4 pb-10 pt-12 sm:px-6">
         {needLogin ? (
           <div className="rounded-xl border border-border/70 bg-card p-8 shadow-soft">
@@ -157,6 +157,6 @@ export function PaySelfCheckPage({
           </div>
         )}
       </div>
-    </SiteLayout>
+    </AdminPageLayout>
   );
 }
