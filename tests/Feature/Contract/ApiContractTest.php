@@ -105,6 +105,54 @@ class ApiContractTest extends TestCase
         }
     }
 
+    public function test_admin查看技能服务单_返回状态与状态标签(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);
+        $user = User::factory()->create(['name' => '技能买家']);
+        $product = Product::factory()->create(['type' => 1, 'status' => 1, 'nature' => 'virtual']);
+
+        $accepted = Order::factory()->create([
+            'order_no' => 'SKILLACCEPTED001',
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'amount' => 10000,
+            'status' => 'accepted',
+        ]);
+        $delivered = Order::factory()->create([
+            'order_no' => 'SKILLDELIVERED002',
+            'user_id' => $user->id,
+            'product_id' => $product->id,
+            'amount' => 20000,
+            'status' => 'delivered',
+        ]);
+
+        $listResponse = $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/orders?keyword=SKILLACCEPTED');
+
+        $listResponse->assertOk()
+            ->assertJsonPath('code', 0)
+            ->assertJsonPath('data.list.0.status', 'accepted')
+            ->assertJsonPath('data.list.0.status_label', '已接单');
+
+        $listItem = $listResponse->json('data.list.0');
+        $this->assertIsArray($listItem);
+        $this->assertArrayHasKey('status', $listItem);
+        $this->assertArrayHasKey('status_label', $listItem);
+        $this->assertSame(1, $listItem['product_type']);
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/orders/'.$accepted->id)
+            ->assertOk()
+            ->assertJsonPath('data.status', 'accepted')
+            ->assertJsonPath('data.status_label', '已接单');
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/v1/admin/orders/'.$delivered->id)
+            ->assertOk()
+            ->assertJsonPath('data.status', 'delivered')
+            ->assertJsonPath('data.status_label', '待验收');
+    }
+
     public function test_admin订单导出_cs_v_含表头和数据行(): void
     {
         $admin = User::factory()->create(['is_admin' => true, 'is_active' => true]);

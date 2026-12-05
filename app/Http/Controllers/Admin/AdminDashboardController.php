@@ -31,6 +31,8 @@ class AdminDashboardController extends Controller
             ->whereIn('status', [
                 OrderStatus::Paid,
                 OrderStatus::PendingShipment,
+                OrderStatus::Accepted,
+                OrderStatus::Delivered,
                 OrderStatus::Completed,
             ])
             ->whereBetween('paid_at', [$todayStart, $todayEnd])
@@ -46,8 +48,16 @@ class AdminDashboardController extends Controller
             ->whereIn('status', [
                 OrderStatus::Paid,
                 OrderStatus::PendingShipment,
+                OrderStatus::Accepted,
+                OrderStatus::Delivered,
                 OrderStatus::Completed,
             ])
+            ->count();
+        $acceptedOrders = (int) Order::query()
+            ->where('status', OrderStatus::Accepted->value)
+            ->count();
+        $deliveredOrders = (int) Order::query()
+            ->where('status', OrderStatus::Delivered->value)
             ->count();
 
         return response()->json([
@@ -59,6 +69,8 @@ class AdminDashboardController extends Controller
                 'today_revenue' => $todayRevenue,
                 'total_products' => $totalProducts,
                 'pending_shipment' => $pendingShipment,
+                'accepted_orders' => $acceptedOrders,
+                'delivered_orders' => $deliveredOrders,
                 'paid_orders' => $paidOrders,
             ],
         ]);

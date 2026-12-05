@@ -44,21 +44,26 @@ const EXPRESS_COMPANIES = [
 
 /** 订单状态 -> 标签语义。 */
 export function orderStatusType(status: string): StatusBadgeType {
-  if (status === "paid" || status === "completed") return "success";
-  if (status === "pending" || status === "pending_shipment") return "warning";
-  if (status === "cancelled" || status === "refunded") return "danger";
+  const s = (status ?? "").toLowerCase();
+  if (s === "paid" || s === "completed") return "success";
+  if (s === "pending" || s === "pending_shipment" || s === "accepted") return "warning";
+  if (s === "delivered") return "info";
+  if (s === "cancelled" || s === "refunded") return "danger";
   return "default";
 }
 
 /** 订单状态 -> 中文标签。 */
 export function orderStatusLabel(status: string): string {
-  if (status === "pending") return "待支付";
-  if (status === "paid") return "已支付";
-  if (status === "pending_shipment") return "待发货";
-  if (status === "completed") return "已完成";
-  if (status === "cancelled") return "已取消";
-  if (status === "refunded") return "已退款";
-  return status;
+  const s = (status ?? "").toLowerCase();
+  if (s === "pending") return "待支付";
+  if (s === "paid") return "已支付";
+  if (s === "pending_shipment") return "待发货";
+  if (s === "accepted") return "已接单";
+  if (s === "delivered") return "待验收";
+  if (s === "completed") return "已完成";
+  if (s === "cancelled") return "已取消";
+  if (s === "refunded") return "已退款";
+  return s === "" ? "未知" : status;
 }
 
 /** 订单发货弹窗。 */

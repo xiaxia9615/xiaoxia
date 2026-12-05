@@ -30,7 +30,9 @@ class AdminOrderController extends Controller
             'order_no' => $order->order_no,
             'amount' => $order->amount,
             'status' => $order->status->value,
+            'status_label' => $order->status->label(),
             'nature' => $order->product?->nature,
+            'product_type' => $order->product?->type,
             'tracking_no' => $order->tracking_no,
             'express_company' => $order->express_company,
             'product_name' => $order->product?->name,
@@ -91,7 +93,7 @@ class AdminOrderController extends Controller
     private function filteredQuery(Request $request)
     {
         $query = Order::query()
-            ->with(['user:id,name,email,phone', 'product:id,name,cover,price,nature'])
+            ->with(['user:id,name,email,phone', 'product:id,name,cover,price,nature,type'])
             ->orderByDesc('created_at');
 
         $keyword = $request->query('keyword');
@@ -141,7 +143,7 @@ class AdminOrderController extends Controller
     public function apiShow(int $id)
     {
         $order = Order::query()
-            ->with(['user:id,name,email,phone', 'product:id,name,cover,price,nature'])
+            ->with(['user:id,name,email,phone', 'product:id,name,cover,price,nature,type'])
             ->find($id);
 
         if (! $order) {
@@ -164,6 +166,7 @@ class AdminOrderController extends Controller
                 'status' => $order->status->value,
                 'status_label' => $order->status->label(),
                 'product_name' => $order->product_name,
+                'product_type' => $order->product?->type,
                 'product_cover' => $order->product?->cover,
                 'product_nature' => $order->product?->nature,
                 'product_snapshot' => $snapshot,

@@ -49,7 +49,7 @@ export function DashboardPage() {
 
   return (
     <AdminPageLayout title="控制台" description="系统运营数据总览">
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         <KpiCard
           label="总用户数"
           value={stats ? String(stats.total_users) : "0"}
@@ -78,6 +78,18 @@ export function DashboardPage() {
           label="待发货"
           value={stats ? String(stats.pending_shipment) : "0"}
           icon={<Truck className="h-4 w-4" />}
+          loading={isLoading}
+        />
+        <KpiCard
+          label="已接单"
+          value={stats ? String(stats.accepted_orders ?? 0) : "0"}
+          icon={<Truck className="h-4 w-4" />}
+          loading={isLoading}
+        />
+        <KpiCard
+          label="待验收"
+          value={stats ? String(stats.delivered_orders ?? 0) : "0"}
+          icon={<CheckCircle className="h-4 w-4" />}
           loading={isLoading}
         />
         <KpiCard

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { StatusBadge } from "@/config/components/admin/StatusBadge";
 import { getAdminOrderDetail } from "@/lib/api/admin";
+import { orderStatusLabel, orderStatusType } from "@/features/admin/ship-order-dialog";
 import { formatPrice } from "@/data/products";
 import { resolveImageUrl } from "@/lib/utils";
 import { AppImage } from "@/components/system/app-image";
@@ -48,8 +49,13 @@ export function OrderDetailDialog({ orderId, open, onOpenChange }: Props) {
               />
               <div className="flex flex-col justify-center gap-1">
                 <span className="text-sm font-medium">{data.product_name}</span>
-                <span className="text-xs text-muted-foreground">
+                <span className="flex items-center gap-2 text-xs text-muted-foreground">
                   {data.product_nature === "virtual" ? "虚拟商品" : "实物商品"}
+                  {data.product_type === 1 && (
+                    <span className="rounded bg-amber-50 px-1.5 py-0.5 text-amber-700 ring-1 ring-inset ring-amber-600/20">
+                      技能服务单
+                    </span>
+                  )}
                 </span>
                 <span className="text-sm font-bold text-clay">{formatPrice(data.amount)}</span>
               </div>
@@ -63,12 +69,8 @@ export function OrderDetailDialog({ orderId, open, onOpenChange }: Props) {
                 label="状态"
                 value={
                   <StatusBadge
-                    status={data.status_label}
-                    type={
-                      data.status === "completed" ? "success" :
-                      data.status === "cancelled" || data.status === "refunded" ? "danger" :
-                      data.status === "pending" ? "warning" : "default"
-                    }
+                    status={data.status_label ?? orderStatusLabel(data.status ?? "")}
+                    type={orderStatusType(data.status ?? "")}
                   />
                 }
               />

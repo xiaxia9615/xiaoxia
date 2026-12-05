@@ -27,6 +27,8 @@ const STATUS_OPTIONS = [
   { value: "pending", label: "待支付" },
   { value: "paid", label: "已支付" },
   { value: "pending_shipment", label: "待发货" },
+  { value: "accepted", label: "已接单" },
+  { value: "delivered", label: "待验收" },
   { value: "cancelled", label: "已取消" },
   { value: "completed", label: "已完成" },
   { value: "refunded", label: "已退款" },
@@ -101,7 +103,10 @@ export function OrdersPage() {
       key: "status",
       header: "状态",
       cell: (row) => (
-        <StatusBadge status={orderStatusLabel(row.status ?? "")} type={orderStatusType(row.status ?? "")} />
+        <StatusBadge
+          status={row.status_label ?? orderStatusLabel(row.status ?? "")}
+          type={orderStatusType(row.status ?? "")}
+        />
       ),
     },
     { key: "created_at", header: "创建时间", cell: (row) => row.created_at ?? "-" },

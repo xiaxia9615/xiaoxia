@@ -425,11 +425,13 @@ export interface AdminOrderItem {
   order_no?: string;
   user_name?: string;
   status?: string;
+  status_label?: string;
   tracking_no?: string;
   express_company?: string;
   total_amount?: number;
   amount?: number;
   product_name?: string;
+  product_type?: number;
   nature?: string;
   created_at?: string;
 }
@@ -482,6 +484,7 @@ export interface AdminOrderDetail {
   status: string;
   status_label: string;
   product_name: string;
+  product_type?: number;
   product_cover?: string;
   product_nature?: string;
   product_snapshot?: Record<string, unknown>;
@@ -807,6 +810,8 @@ export interface AdminDashboardStats {
   today_revenue: number;
   total_products: number;
   pending_shipment: number;
+  accepted_orders?: number;
+  delivered_orders?: number;
   paid_orders: number;
 }
 
