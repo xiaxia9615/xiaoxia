@@ -6,7 +6,7 @@
 
 | 维度 | 状态 | 说明 |
 |---|---|---|
-| 测试基线 | **168 passed / 635 断言** | 全绿；本仓库历史删除 16 个 Admin/Blade 测试文件（`b906a59`/`6e17c32`/`febedeb`），上一版看板记录的 236 已不适用 |
+| 测试基线 | **224 passed / 819 断言** | 全绿，含新增的订单状态契约测试 | 全绿；本仓库历史删除 16 个 Admin/Blade 测试文件（`b906a59`/`6e17c32`/`febedeb`），上一版看板记录的 236 已不适用 |
 | CI/CD | 已上线且持续转绿 | GitHub Actions（PHP 8.5 + MySQL 8.0 + Redis 7），tsc 作为唯一强类型安全网 |
 | 架构守卫 | 6 规则 + 12 路由预算 | 模块边界 + 防裸查 + 防绕过 WalletService + 路由体积/提交逻辑（`check-architecture.mjs`）；当前 `src/routes/admin/skills.tsx` 待迁移 |
 | 静态分析 | Larastan 0 errors + Pint 0 issues | 已接入 |
