@@ -7,9 +7,9 @@ import { Pagination } from "@/config/components/admin/Pagination";
 import { StatusBadge } from "@/config/components/admin/StatusBadge";
 import { getAdminApiCalls, type AdminApiCallItem } from "@/lib/api/admin";
 
-/** api_calls.cost 单位为分（与 Blade 版本一致），展示时 /100 转元。 */
+/** api_calls.cost 单位为毫（1 元 = 1000 毫），展示时 /1000 转元。 */
 function formatCallCost(value: number): string {
-  return `¥${(value / 100).toFixed(4)}`;
+  return `¥${(value / 1000).toFixed(4)}`;
 }
 
 function ApiCallsPage() {

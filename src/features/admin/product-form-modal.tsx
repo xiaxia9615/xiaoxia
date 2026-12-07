@@ -78,10 +78,10 @@ export function ProductFormModal({
         editing
           ? {
               name: editing.name,
-              priceYuan: (editing.price / 100).toFixed(2),
+              priceYuan: (editing.price / 1000).toFixed(2),
               type: String(editing.type),
               nature: editing.nature,
-              quotaYuan: editing.quota > 0 ? (editing.quota / 100).toFixed(2) : "",
+              quotaYuan: editing.quota > 0 ? (editing.quota / 1000).toFixed(2) : "",
               skillId: editing.skill_id !== null ? String(editing.skill_id) : "",
               cover: editing.cover ?? "",
               description: editing.description ?? "",
