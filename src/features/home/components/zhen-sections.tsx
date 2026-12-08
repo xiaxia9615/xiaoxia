@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Newspaper } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchArticles, fetchProducts } from "@/lib/api";
+import { fetchArticles, fetchProducts, fetchSkills } from "@/lib/api";
+import { formatPrice } from "@/data/products";
 import { ProductCard } from "@/features/catalog/product-card";
 import { AppImage } from "@/components/system/app-image";
 import { EIGHT_TRIGRAMS } from "../bagua";
@@ -212,6 +213,57 @@ export function LifeJournal() {
                 <h3 className="zhen-seraph text-lg leading-snug text-ink group-hover:text-clay">{a.title}</h3>
                 {a.summary && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{a.summary}</p>}
               </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** 精选技能：调用技能市场接口，展示前 4 个已上架技能。 */
+export function FeaturedSkills() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["home-featured-skills"],
+    queryFn: () => fetchSkills(),
+  });
+
+  const list = data?.list ?? [];
+  const picked = list.slice(0, 4);
+
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+      <SectionHead title="离位·能力" code="skills · ai capabilities" action="进入技能市场" to="/skills" />
+      {isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-40 animate-pulse rounded-xl bg-muted" />
+          ))}
+        </div>
+      ) : picked.length === 0 ? (
+        <div className="border border-dashed border-border/70 bg-card/50 p-8 text-center text-sm text-muted-foreground">
+          技能筹备中，敬请期待
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {picked.map((item) => (
+            <Link
+              key={item.id}
+              to="/skills"
+              className="group flex flex-col rounded-xl border border-border/70 bg-card p-5 transition-colors hover:border-clay/40"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="line-clamp-1 font-display text-base font-semibold text-ink">{item.name}</h3>
+                <span className="shrink-0 rounded-full bg-clay/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-clay">
+                  {formatPrice(item.price)} / 次
+                </span>
+              </div>
+              <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-muted-foreground">
+                {item.description || "暂无描述"}
+              </p>
+              <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60">
+                {item.provider_name ? `by ${item.provider_name}` : "ai skill"}
+              </p>
             </Link>
           ))}
         </div>
