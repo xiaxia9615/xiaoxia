@@ -69,6 +69,7 @@ export function ProductFormModal({
     mode: "onChange",
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- RHF watch() 与 React Compiler 已知不兼容，不影响运行时行为
   const nature = form.watch("nature");
 
   useEffect(() => {
