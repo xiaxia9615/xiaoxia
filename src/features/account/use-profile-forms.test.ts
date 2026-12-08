@@ -11,7 +11,7 @@ const spies = vi.hoisted(() => {
     sex: 1,
     birthday: '2000-01-01',
     phone: '13800000000',
-    avatar: 'https://xiaoxia.ren/avatar.png',
+    avatar: '/avatar.png',
     is_admin: false,
     is_finance: false,
     is_active: true,
@@ -86,7 +86,7 @@ describe('useProfileForms 回归测试', () => {
         sex: 1,
         birthday: '2000-01-01',
         phone: '13800000000',
-        avatar: 'https://xiaoxia.ren/avatar.png',
+        avatar: '/avatar.png',
       }),
     );
     expect(spies.toastSuccess).toHaveBeenCalledWith('资料保存成功');

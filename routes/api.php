@@ -52,11 +52,11 @@ Route::get('/user', function (Request $request) {
 Route::prefix('v1/payment/notify')->group(function (): void {
     Route::post('/wechat', [PaymentNotifyController::class, 'wechat']);
     Route::post('/alipay', [PaymentNotifyController::class, 'alipay']);
-});
 
-if (config('app.env') === 'testing') {
-    Route::post('v1/payment/notify/mock', [PaymentNotifyController::class, 'mock']);
-}
+    if (config('app.env') === 'testing') {
+        Route::post('/mock', [PaymentNotifyController::class, 'mock']);
+    }
+});
 
 // ===== 公开路由（无需登录） =====
 

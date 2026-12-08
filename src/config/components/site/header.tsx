@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Bell, Boxes, Coins, Globe, Heart, History, KeyRound, LogOut, MapPin, Menu, Network, Receipt, RotateCcw, ShoppingBag, Sparkles, Terminal, User, UserRound, Wallet, X } from "lucide-react";
+import { Bell, Boxes, Coins, Globe, Heart, History, KeyRound, LogOut, MapPin, Menu, Network, Receipt, RotateCcw, ShoppingBag, Sparkles, User, UserRound, Wallet, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, setLanguage } from "@/i18n";
