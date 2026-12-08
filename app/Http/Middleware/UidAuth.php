@@ -35,6 +35,7 @@ final class UidAuth
         if (is_string($bearerToken) && $bearerToken !== '') {
             $user = $this->resolveSanctumUser($request);
             if ($user !== null) {
+                auth()->setUser($user);
                 return $next($request);
             }
         }
@@ -43,6 +44,7 @@ final class UidAuth
         $guardUser = auth('sanctum')->user();
         if ($guardUser instanceof User) {
             $request->setUserResolver(fn (): User => $guardUser);
+            auth()->setUser($guardUser);
 
             return $next($request);
         }
@@ -108,8 +110,9 @@ final class UidAuth
         // 标记 nonce 已使用
         Cache::put($nonceKey, 1, self::NONCE_TTL_SECONDS);
 
-        // 注入用户到 request
+        // 注入用户到 request，并同步到默认 guard（保证 auth()->id() 可用）
         $request->setUserResolver(fn (): User => $user);
+        auth()->setUser($user);
 
         return $next($request);
     }
