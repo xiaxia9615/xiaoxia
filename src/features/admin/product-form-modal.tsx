@@ -97,13 +97,13 @@ export function ProductFormModal({
       const payload: ProductPayload = {
         name: values.name.trim(),
         description: values.description.trim() || undefined,
-        price: Math.round(Number(values.priceYuan) * 100),
+        price: Math.round(Number(values.priceYuan) * 1000),
         type: Number(values.type),
         nature: values.nature,
         cover: values.cover.trim() || undefined,
       };
       if (values.nature === "virtual") {
-        payload.quota = Math.round(Number(values.quotaYuan) * 100);
+        payload.quota = Math.round(Number(values.quotaYuan) * 1000);
         payload.skill_id = Number(values.skillId);
       }
       if (editing) {
