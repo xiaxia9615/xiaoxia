@@ -171,6 +171,7 @@ final class AlipayGateway implements PaymentGatewayInterface
                     'notify_url' => config('payment.alipay.notify_url'),
                 ],
             ],
+            '_force' => true,
         ]);
 
         return Pay::alipay();
