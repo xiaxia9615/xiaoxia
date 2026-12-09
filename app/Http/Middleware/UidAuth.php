@@ -36,6 +36,7 @@ final class UidAuth
             $user = $this->resolveSanctumUser($request);
             if ($user !== null) {
                 auth()->setUser($user);
+
                 return $next($request);
             }
         }
