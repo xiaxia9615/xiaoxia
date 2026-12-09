@@ -20,5 +20,6 @@ return [
         'alipay_public_cert_path' => env('ALIPAY_ALIPAY_PUBLIC_CERT_PATH', storage_path('app/certs/alipay_cert.crt')),
         'alipay_root_cert_path' => env('ALIPAY_ALIPAY_ROOT_CERT_PATH', storage_path('app/certs/alipay_root_cert.crt')),
         'notify_url' => env('ALIPAY_NOTIFY_URL'),
+        'fee_rate' => (float) env('ALIPAY_FEE_RATE', 0.006),
     ],
 ];

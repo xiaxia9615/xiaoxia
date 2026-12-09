@@ -216,6 +216,24 @@ final class OrderService
             'order_no' => $order->order_no,
         ]);
 
+        // ① 平台收款：用户付款从外部资金流入平台
+        if (! $this->ledger->hasBizEntries('order_paid', $order->id)) {
+            $this->wallet->record('order_paid', $order->id, [
+                ['owner_type' => 'platform', 'owner_id' => 0, 'account_type' => 'platform', 'direction' => 'credit', 'amount' => (int) $order->amount],
+                ['owner_type' => 'external', 'owner_id' => 0, 'account_type' => 'external', 'direction' => 'debit', 'amount' => (int) $order->amount],
+            ]);
+        }
+
+        // ② 支付手续费：支付宝按 0.6% 扣除，平台承担
+        $feeRate = (float) config('payment.alipay.fee_rate', 0.006);
+        $fee = (int) round($order->amount * $feeRate);
+        if ($fee > 0 && ! $this->ledger->hasBizEntries('order_fee', $order->id)) {
+            $this->wallet->record('order_fee', $order->id, [
+                ['owner_type' => 'platform', 'owner_id' => 0, 'account_type' => 'platform', 'direction' => 'debit', 'amount' => $fee],
+                ['owner_type' => 'external', 'owner_id' => 0, 'account_type' => 'external', 'direction' => 'credit', 'amount' => $fee],
+            ]);
+        }
+
         // 发货和分账：异常不阻断状态更新
         try {
             $product = Product::withTrashed()->find($order->product_id);
