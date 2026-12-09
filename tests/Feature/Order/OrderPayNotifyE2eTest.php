@@ -65,9 +65,9 @@ class OrderPayNotifyE2eTest extends TestCase
         $this->assertSame(OrderStatus::Paid, $paid->status);
         $this->assertNotNull($paid->paid_at);
 
-        // 5. 分账完成：开发者 80%（100000 毫 × 80% = 80000）
+        // 5. 分账完成：开发者 80%（10000 毫 × 80% = 8000）
         $ledger = app(LedgerContract::class);
-        $this->assertSame(80000, (int) $ledger->balance('user', $seller->id, 'balance'));
+        $this->assertSame(8000, (int) $ledger->balance('user', $seller->id, 'balance'));
     }
 
     /** 重复回调幂等：订单保持 Paid，不重复分账 */
@@ -99,7 +99,7 @@ class OrderPayNotifyE2eTest extends TestCase
         $this->assertSame(OrderStatus::Paid, $paid->status);
 
         $ledger = app(LedgerContract::class);
-        $this->assertSame(80000, (int) $ledger->balance('user', $seller->id, 'balance'));
+        $this->assertSame(8000, (int) $ledger->balance('user', $seller->id, 'balance'));
     }
 
     /** 金额不一致：返回 FAIL，订单保持 Pending */

@@ -63,7 +63,7 @@ class OrderTest extends TestCase
             'user_id' => $buyer->id,
             'product_id' => $product->id,
             'status' => OrderStatus::Pending->value,
-            'amount' => $product->price * 10,
+            'amount' => $product->price,
         ]);
     }
 

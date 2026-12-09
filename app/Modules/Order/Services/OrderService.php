@@ -49,8 +49,8 @@ final class OrderService
                 'order_no' => $this->generateOrderNo(),
                 'user_id' => $userId,
                 'product_id' => $product->id,
-                // products.price 单位是「分」，orders.amount 单位是「毫」，需 ×10 转换
-                'amount' => (int) $product->price * 10,
+                // products.price 和 orders.amount 单位都是「毫」，直接使用
+                'amount' => (int) $product->price,
                 'product_name' => $product->name,
                 'product_snapshot' => [
                     'id' => $product->id,
