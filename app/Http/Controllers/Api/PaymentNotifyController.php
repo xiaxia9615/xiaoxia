@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\Order;
 use App\Models\PaymentOrder;
 use App\Models\User;
+use App\Modules\Order\Services\OrderService;
 use App\Modules\Payment\Services\PaymentGatewayFactory;
 use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Http\JsonResponse;
@@ -79,36 +81,60 @@ final class PaymentNotifyController
 
         try {
             DB::transaction(function () use ($orderNo, $result) {
-                $order = PaymentOrder::query()
+                // 先查充值单（PaymentOrder），命中走钱包充值逻辑
+                $paymentOrder = PaymentOrder::query()
+                    ->where('order_no', $orderNo)
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($paymentOrder !== null) {
+                    if ($paymentOrder->status === 'paid') {
+                        return; // 幂等，已处理
+                    }
+
+                    $amount = (int) $result['amount_in_cents'];
+                    if ($amount !== (int) $paymentOrder->amount_in_cents) {
+                        Log::warning('payment amount mismatch', [
+                            'order_no' => $orderNo,
+                            'expected' => $paymentOrder->amount_in_cents,
+                            'actual' => $amount,
+                        ]);
+                        throw new RuntimeException('回调金额与订单金额不一致');
+                    }
+
+                    $paymentOrder->status = 'paid';
+                    $paymentOrder->paid_at = now();
+                    $paymentOrder->save();
+
+                    $user = User::query()->findOrFail($paymentOrder->user_id);
+                    $walletService = app(WalletService::class);
+                    $walletService->deposit($user, $amount, $orderNo);
+
+                    return;
+                }
+
+                // 充值单未命中：按购物订单（Order）处理
+                $order = Order::query()
                     ->where('order_no', $orderNo)
                     ->lockForUpdate()
                     ->first();
 
                 if ($order === null) {
-                    throw new RuntimeException('回调订单不存在: '.$orderNo);
+                    throw new RuntimeException('订单不存在: '.$orderNo);
                 }
 
-                if ($order->status === 'paid') {
-                    return; // 幂等，已处理
-                }
-
+                // 金额校验：Order.amount 与回调 amount_in_cents 单位一致（毫）
                 $amount = (int) $result['amount_in_cents'];
-                if ($amount !== (int) $order->amount_in_cents) {
+                if ($amount !== (int) $order->amount) {
                     Log::warning('payment amount mismatch', [
                         'order_no' => $orderNo,
-                        'expected' => $order->amount_in_cents,
+                        'expected' => $order->amount,
                         'actual' => $amount,
                     ]);
                     throw new RuntimeException('回调金额与订单金额不一致');
                 }
 
-                $order->status = 'paid';
-                $order->paid_at = now();
-                $order->save();
-
-                $user = User::query()->findOrFail($order->user_id);
-                $walletService = app(WalletService::class);
-                $walletService->deposit($user, $amount, $orderNo);
+                app(OrderService::class)->handlePaidNotify($order);
             });
         } catch (RuntimeException $e) {
             Log::warning('payment notify failed', [

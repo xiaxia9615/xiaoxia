@@ -133,7 +133,7 @@ final class OrderService
      * 2. 已支付订单直接返回（幂等）；
      * 3. 缓存防抖：同一订单号 5 秒内只向支付宝发起一次真实查单；
      * 4. 查单成功后事务内 lockForUpdate 锁定订单，再次检查状态，确保只入账一次；
-     * 5. 更新订单状态为 Paid，调用 autoDeliverVirtualOrder 和 settleCommission；
+     * 5. 调用 handlePaidNotify 完成状态更新、自动发货与分账（内部幂等）；
      * 6. 发货/分账异常不阻断状态更新，记录日志后继续。
      *
      * @throws RuntimeException 订单不存在
@@ -171,7 +171,7 @@ final class OrderService
         }
 
         // 事务内 lockForUpdate 确保并发安全
-        return DB::transaction(function () use ($order, $queryResult): Order {
+        return DB::transaction(function () use ($order): Order {
             /** @var Order|null $locked */
             $locked = Order::query()
                 ->where('id', $order->id)
@@ -182,49 +182,65 @@ final class OrderService
                 return $order;
             }
 
-            // 双重检查：可能已被异步回调处理
-            if (in_array($locked->status, [OrderStatus::Paid, OrderStatus::PendingShipment, OrderStatus::Completed], true)) {
-                return $locked;
-            }
-
-            // 更新订单状态为已支付
-            $locked->status = OrderStatus::Paid;
-            $locked->paid_at = now();
-            $locked->save();
-
-            Log::info('order synced to paid via queryPayment', [
-                'order_no' => $locked->order_no,
-                'trade_status' => $queryResult['trade_status'] ?? '',
-            ]);
-
-            // 发货和分账：异常不阻断状态更新
-            try {
-                $product = Product::withTrashed()->find($locked->product_id);
-                if ($product !== null) {
-                    $this->autoDeliverVirtualOrder($locked, $product);
-                }
-            } catch (Throwable $e) {
-                Log::error('autoDeliverVirtualOrder failed in syncOrderStatus', [
-                    'order_no' => $locked->order_no,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-
-            try {
-                // 技能单（type=1）支付成功不立即分账，等买家验收后再分账
-                $isSkill = Product::withTrashed()->where('id', $locked->product_id)->where('type', 1)->exists();
-                if (! $isSkill) {
-                    $this->settleCommission($locked);
-                }
-            } catch (Throwable $e) {
-                Log::error('settleCommission failed in syncOrderStatus', [
-                    'order_no' => $locked->order_no,
-                    'error' => $e->getMessage(),
-                ]);
-            }
+            // 双重检查 + 状态更新 + 发货分账统一收敛到 handlePaidNotify（内部幂等）
+            $this->handlePaidNotify($locked);
 
             return $locked;
         });
+    }
+
+    /**
+     * 支付回调确认支付（支付宝异步回调 / 主动查单兜底共用）：
+     * 1. 调用方已在事务内 lockForUpdate 锁定订单，本方法不再开事务、不再加锁；
+     * 2. 幂等：已支付订单直接返回；
+     * 3. 仅待支付订单可确认，其余状态（已取消/已退款等）直接返回；
+     * 4. 更新状态为 Paid 后触发自动发货与分账，异常只记日志不阻断。
+     */
+    public function handlePaidNotify(Order $order): void
+    {
+        // 幂等：已支付订单直接返回
+        if (in_array($order->status, [OrderStatus::Paid, OrderStatus::PendingShipment, OrderStatus::Completed], true)) {
+            return;
+        }
+
+        // 状态不可支付（已取消/已退款等）直接返回
+        if (! $order->status->canPay()) {
+            return;
+        }
+
+        $order->status = OrderStatus::Paid;
+        $order->paid_at = now();
+        $order->save();
+
+        Log::info('order marked paid via payment notify', [
+            'order_no' => $order->order_no,
+        ]);
+
+        // 发货和分账：异常不阻断状态更新
+        try {
+            $product = Product::withTrashed()->find($order->product_id);
+            if ($product !== null) {
+                $this->autoDeliverVirtualOrder($order, $product);
+            }
+        } catch (Throwable $e) {
+            Log::error('autoDeliverVirtualOrder failed in handlePaidNotify', [
+                'order_no' => $order->order_no,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        try {
+            // 技能单（type=1）支付成功不立即分账，等买家验收后再分账
+            $isSkill = Product::withTrashed()->where('id', $order->product_id)->where('type', 1)->exists();
+            if (! $isSkill) {
+                $this->settleCommission($order);
+            }
+        } catch (Throwable $e) {
+            Log::error('settleCommission failed in handlePaidNotify', [
+                'order_no' => $order->order_no,
+                'error' => $e->getMessage(),
+            ]);
+        }
     }
 
     /**
