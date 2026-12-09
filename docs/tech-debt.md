@@ -38,7 +38,7 @@
       清理含旧 key 的备份文件、`.gitignore` 加固防复发。
 
 - [x] ~~旧专有 LICENSE.txt 与 AGPL 冲突~~ — 2026-10-28 删除，
-      `composer.json` license 改为 `AGPL-3.0-or-later`。
+      ~~`composer.json` license 改为 `AGPL-3.0-or-later`。~~（已废弃，改为 proprietary）
 
 - [x] ~~无版本控制 / 无 CI / 前端构建未隔离~~ — 2026-10-29 修复：
       建立 GitHub 远程仓库（github.com/xiaxia9615/xiaoxia）并完成双轨配置；
