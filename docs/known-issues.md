@@ -155,9 +155,9 @@
 
 | 项 | 内容 |
 |---|---|
-| 现象 | `docs/audit-2026-11-14.md` 记录 34 处裸表（Ledger 17 / Skill 4 / Team 3 / System 2 / 其余 4） |
+| 现象 | 跨模块裸表访问共 34 处（Ledger 17 / Skill 4 / Team 3 / System 2 / 其余 4）（原记录见已归档的 2026-11-14 排查报告） |
 | 影响 | 跨模块耦合，改动一处可能影响多个模块 |
-| 证据 | `docs/audit-2026-11-14.md`「34 处裸表待收敛」未勾选 |
+| 证据 | 架构测试 `ModuleBoundaryTest` 允许的裸表白名单（`tests/Architecture/ModuleBoundaryTest.php`） |
 | 状态 | `待处理` |
 | 建议 | 只读统计查询先包 QueryService；写操作暂缓，避免引入新风险 |
 
@@ -195,7 +195,7 @@
 
 | 项 | 内容 |
 |---|---|
-| 现象 | `docs/progress.md` 记录『168 passed』而实测 229 passed，记录 HEAD `aaf3159` 而实际 `8550021` |
+| 现象 | `docs/progress.md` 记录『224 passed』而实测 229 passed，HEAD 记录已过期 |
 | 影响 | 新人接手成本高；看板失真会导致对进度判断偏差 |
 | 证据 | `docs/progress.md` 第 6 行测试基线与第 14 行 Git HEAD |
 | 状态 | `待处理` |

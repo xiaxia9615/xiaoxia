@@ -39,7 +39,7 @@
 ### 交易链路
 - ✅ 购物车（增删改查）
 - ✅ 结算预览 → 提交订单 → 发起支付
-- ✅ 支付宝支付接入（`yansongda/pay` v3，公钥证书模式）
+- ✅ 支付宝支付接入（`yansongda/pay` ^3.7）
 - ✅ 支付回调闭环 + 5 分钟兜底对账
 - ✅ 订单状态机（8 种状态流转）
 - ✅ 订单取消 / 售后申请
@@ -82,8 +82,8 @@
 | **Laravel** | 13.46 |
 | **数据库** | MySQL 8 |
 | **缓存** | Redis |
-| **认证** | Sanctum + UID 签名中间件 |
-| **支付** | yansongda/pay v3（支付宝公钥证书） |
+| **认证** | Sanctum Token 为主；UID 签名为备选层（当前未启用） |
+| **支付** | yansongda/pay ^3.7 |
 | **静态分析** | PHPStan + Larastan |
 | **测试** | PHPUnit 12 + Paratest |
 
@@ -132,7 +132,7 @@ app/Modules/
 ### 认证体系
 
 - **Sanctum Token**：管理后台、长期登录
-- **UID 签名**：HMAC-SHA256，高频无状态场景
+- **UID 签名**：备选兼容层，HMAC-SHA256，当前未启用
 
 ---
 
