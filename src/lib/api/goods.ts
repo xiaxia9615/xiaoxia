@@ -1,5 +1,5 @@
-import { PRODUCTS, type CategoryId, type Product } from "@/data/products";
-import { num, reportFallback, request } from "./request";
+import { type CategoryId, type Product } from "@/data/products";
+import { ApiError, num, reportFallback, request } from "./request";
 import { resolveImageUrl } from "@/lib/utils";
 
 /**
@@ -56,6 +56,7 @@ export function toProduct(dto: GoodsDto): Product {
   const price = num(dto.price);
   return {
     id: String(dto.id),
+    source: "api",
     name: dto.name,
     category: CATEGORY_BY_API_ID[dto.category_id ?? -1] ?? "decor",
     price,
@@ -96,20 +97,20 @@ export async function fetchProducts(
     return { list: filtered, total: data.total };
   } catch (err) {
     reportFallback("商品列表", err);
-    const list = category ? PRODUCTS.filter((p) => p.category === category) : PRODUCTS;
-    return { list, total: list.length };
+    throw err;
   }
 }
 
-/** 商品详情。接口失败回退本地目录（本地 id 为字符串 slug，仅演示数据）。 */
+/** 商品详情。slug 不发请求；404 返回 undefined；其它错误抛出。 */
 export async function fetchProduct(id: string): Promise<Product | undefined> {
-  const local = PRODUCTS.find((p) => p.id === id);
+  if (!/^\d+$/.test(id)) return undefined;
   try {
     const data = await request<GoodsDto>("/goods/detail", { params: { id } });
     return toProduct(data);
   } catch (err) {
+    if (err instanceof ApiError && err.kind === "not_found") return undefined;
     reportFallback("商品详情", err);
-    return local;
+    throw err;
   }
 }
 
