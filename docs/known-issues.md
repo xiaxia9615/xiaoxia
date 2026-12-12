@@ -198,7 +198,7 @@
 | 现象 | `docs/progress.md` 记录『224 passed』而实测 229 passed，HEAD 记录已过期 |
 | 影响 | 新人接手成本高；看板失真会导致对进度判断偏差 |
 | 证据 | `docs/progress.md` 第 6 行测试基线与第 14 行 Git HEAD |
-| 状态 | `待处理` |
+| 状态 | `已解决 2026-12-12` |
 | 建议 | progress 每次发布只改数字与 HEAD 两处，成本极低 |
 
 ### KI-P2-08 未接 Octane 与 ADR 编号不统一
