@@ -52,6 +52,14 @@ export function useProductDetail(productId: string) {
     enabled: !isSlug,
   });
 
+  const {
+    isPending: productIsPending,
+    isError: productIsError,
+    error: productError,
+    data: productData,
+    refetch: productRefetch,
+  } = productQuery;
+
   const state: ProductState = useMemo(() => {
     if (isSlug) {
       const demo = getProduct(productId);
@@ -59,26 +67,26 @@ export function useProductDetail(productId: string) {
         ? { status: "ok", product: demo, isDemo: isDemoProduct(demo) }
         : { status: "notfound" };
     }
-    if (productQuery.isPending) return { status: "loading" };
-    if (productQuery.isError) {
-      const err = productQuery.error;
+    if (productIsPending) return { status: "loading" };
+    if (productIsError) {
+      const err = productError;
       return {
         status: "error",
         message: err instanceof ApiError ? err.message : "网络异常，请稍后重试",
-        retry: () => void productQuery.refetch(),
+        retry: () => void productRefetch(),
       };
     }
-    const product = productQuery.data;
+    const product = productData;
     if (!product) return { status: "notfound" };
     return { status: "ok", product, isDemo: isDemoProduct(product) };
   }, [
     isSlug,
     productId,
-    productQuery.isPending,
-    productQuery.isError,
-    productQuery.error,
-    productQuery.data,
-    productQuery.refetch,
+    productIsPending,
+    productIsError,
+    productError,
+    productData,
+    productRefetch,
   ]);
 
   const product = state.status === "ok" ? state.product : undefined;
