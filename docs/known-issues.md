@@ -1,6 +1,6 @@
 # 已知问题清单
 
-> 最后更新：2026-12-12 | 关联文档：`docs/progress.md`、`docs/tech-debt.md`、`docs/audit-2026-11-14.md`
+> 最后更新：2026-12-12 | 关联文档：`docs/progress.md`、`docs/tech-debt.md`
 > 本文档只记录**当前未修复**的问题；已修复项请查 `docs/tech-debt.md` 的「已修复」章节，避免同一问题两处描述不一致。
 
 ## 使用说明
@@ -181,14 +181,6 @@
 | 状态 | `待处理` |
 | 建议 | 改用 `useWatch` 或 `getValues` + 订阅，消除告警后把 lint 设为 CI 阻断项 |
 
-### KI-P2-05 ~~九处前端直接使用 fetch~~（已证伪，本条作废）
-
-| 项 | 内容 |
-|---|---|
-| 结论 | 原统计口径错误：`grep 'fetch('` 命中了 `refetch(`。改用 `(?<![A-Za-z0-9_$])fetch\s*\(` 复核，真实裸 fetch 仅 2 处 |
-| 合理用法 | `src/lib/observability/transport.ts:73`（埋点上报，sendBeacon 兜底，本不走业务客户端）、`src/lib/api/request.ts:158`（统一 API 客户端自身实现） |
-| 状态 | `不处理（非问题）` |
-
 ### KI-P2-06 前端路由层测试薄弱
 
 | 项 | 内容 |
@@ -199,15 +191,15 @@
 | 状态 | `待处理` |
 | 建议 | 优先覆盖商品详情、购物车、结算三条主链路 |
 
-### KI-P2-07 README 过简与文档数据漂移
+### KI-P2-07 progress.md 数据漂移（README 已于 2026-12-12 重写）
 
 | 项 | 内容 |
 |---|---|
-| 现象 | `README.md` 仅 26 行，无架构说明、无接口文档入口、无部署指引；`docs/progress.md` 记录『168 passed』而实测 223 passed，记录 HEAD `aaf3159` 而实际 `7701d50` |
+| 现象 | `docs/progress.md` 记录『168 passed』而实测 229 passed，记录 HEAD `aaf3159` 而实际 `8550021` |
 | 影响 | 新人接手成本高；看板失真会导致对进度判断偏差 |
-| 证据 | `wc -l README.md` = 26；`docs/progress.md` 第 6 行测试基线与第 14 行 Git HEAD |
+| 证据 | `docs/progress.md` 第 6 行测试基线与第 14 行 Git HEAD |
 | 状态 | `待处理` |
-| 建议 | README 补架构图 + Scribe 文档入口 + 部署指引；progress 每次发布只改数字与 HEAD 两处，成本极低 |
+| 建议 | progress 每次发布只改数字与 HEAD 两处，成本极低 |
 
 ### KI-P2-08 未接 Octane 与 ADR 编号不统一
 
