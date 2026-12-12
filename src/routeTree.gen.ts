@@ -28,7 +28,6 @@ import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SkillsRouteImport } from './routes/skills'
-import { Route as SourceExportRouteImport } from './routes/source-export'
 import { Route as WalletRouteImport } from './routes/wallet'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAiProvidersRouteImport } from './routes/admin/ai-providers'
@@ -144,11 +143,6 @@ const ProfileRoute = ProfileRouteImport.update({
 const SkillsRoute = SkillsRouteImport.update({
   id: '/skills',
   path: '/skills',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SourceExportRoute = SourceExportRouteImport.update({
-  id: '/source-export',
-  path: '/source-export',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WalletRoute = WalletRouteImport.update({
@@ -277,7 +271,6 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/skills': typeof SkillsRoute
-  '/source-export': typeof SourceExportRoute
   '/wallet': typeof WalletRoute
   '/admin/ai-providers': typeof AdminAiProvidersRoute
   '/admin/api-calls': typeof AdminApiCallsRoute
@@ -319,7 +312,6 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/skills': typeof SkillsRoute
-  '/source-export': typeof SourceExportRoute
   '/wallet': typeof WalletRoute
   '/admin/ai-providers': typeof AdminAiProvidersRoute
   '/admin/api-calls': typeof AdminApiCallsRoute
@@ -363,7 +355,6 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/profile': typeof ProfileRoute
   '/skills': typeof SkillsRoute
-  '/source-export': typeof SourceExportRoute
   '/wallet': typeof WalletRoute
   '/admin/ai-providers': typeof AdminAiProvidersRoute
   '/admin/api-calls': typeof AdminApiCallsRoute
@@ -408,7 +399,6 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/skills'
-    | '/source-export'
     | '/wallet'
     | '/admin/ai-providers'
     | '/admin/api-calls'
@@ -450,7 +440,6 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/skills'
-    | '/source-export'
     | '/wallet'
     | '/admin/ai-providers'
     | '/admin/api-calls'
@@ -493,7 +482,6 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/skills'
-    | '/source-export'
     | '/wallet'
     | '/admin/ai-providers'
     | '/admin/api-calls'
@@ -537,7 +525,6 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ProfileRoute: typeof ProfileRoute
   SkillsRoute: typeof SkillsRoute
-  SourceExportRoute: typeof SourceExportRoute
   WalletRoute: typeof WalletRoute
   ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
@@ -678,13 +665,6 @@ declare module '@tanstack/react-router' {
       path: '/skills'
       fullPath: '/skills'
       preLoaderRoute: typeof SkillsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/source-export': {
-      id: '/source-export'
-      path: '/source-export'
-      fullPath: '/source-export'
-      preLoaderRoute: typeof SourceExportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/wallet': {
@@ -897,7 +877,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ProfileRoute: ProfileRoute,
   SkillsRoute: SkillsRoute,
-  SourceExportRoute: SourceExportRoute,
   WalletRoute: WalletRoute,
   ArticlesArticleIdRoute: ArticlesArticleIdRoute,
   AuthCallbackRoute: AuthCallbackRoute,

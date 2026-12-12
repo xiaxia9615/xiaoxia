@@ -11,7 +11,6 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
   /**
    * Vite 的批量静态引入。源码导出页用它把全部源文件以文本形式读入，
-   * 便于把代码带出平台（详见 src/features/source-export）。
    */
   glob: (
     pattern: string | string[],
