@@ -20,6 +20,8 @@ export interface Product {
   cover?: string;
   images?: string[];
   featured?: boolean;
+  /** 数据来源：api=后端真实商品（可交易）；demo=本地静态演示（不可交易） */
+  source?: "api" | "demo";
 }
 
 export const CATEGORIES: Category[] = [
@@ -153,4 +155,12 @@ export function getProduct(id: string): Product | undefined {
 
 export function formatPrice(value: number): string {
   return `¥${(value / 1000).toFixed(2)}`;
+}
+/**
+ * 是否演示商品。
+ * 唯一判据是 source 字段，不再用 id 正则猜。
+ * 未标注 source 的（静态数据、旧数据）一律视为 demo。
+ */
+export function isDemoProduct(product: Pick<Product, "source">): boolean {
+  return product.source !== "api";
 }
