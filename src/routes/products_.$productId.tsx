@@ -15,8 +15,7 @@ export const Route = createFileRoute("/products_/$productId")({
 function ProductDetail() {
   const { productId } = Route.useParams();
   const {
-    product,
-    isFetching,
+    state,
     favorited,
     toggleFavorite,
     addToCart,
@@ -26,7 +25,7 @@ function ProductDetail() {
     setQty,
   } = useProductDetail(productId);
 
-  if (isFetching && !product) {
+  if (state.status === "loading") {
     return (
       <SiteLayout>
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-14">
@@ -42,11 +41,11 @@ function ProductDetail() {
     );
   }
 
-  if (!product) {
+  if (state.status === "notfound") {
     return (
       <SiteLayout>
         <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-28 text-center">
-          <h1 className="font-display text-2xl font-bold text-ink">商品不存在</h1>
+          <h1 className="font-display text-2xl font-bold text-ink">商品不存在或已下架</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             该商品可能已下架或链接有误。
           </p>
@@ -58,6 +57,21 @@ function ProductDetail() {
     );
   }
 
+  if (state.status === "error") {
+    return (
+      <SiteLayout>
+        <div className="mx-auto flex max-w-6xl flex-col items-center px-4 py-28 text-center">
+          <h1 className="font-display text-2xl font-bold text-ink">加载失败，请稍后重试</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{state.message}</p>
+          <Button className="mt-6 rounded" onClick={state.retry}>
+            重试
+          </Button>
+        </div>
+      </SiteLayout>
+    );
+  }
+
+  const { product, isDemo } = state;
   const gallery =
     product.images && product.images.length > 0 ? product.images : [product.image];
 
@@ -76,6 +90,7 @@ function ProductDetail() {
           addToCart={addToCart}
           buyNow={buyNow}
           buying={buying}
+          isDemo={isDemo}
         />
       </section>
 
