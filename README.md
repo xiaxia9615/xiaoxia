@@ -1,26 +1,256 @@
-# 嗣夏（Xiaoxia）
+# 嗣夏 · Xiaoxia
 
-一个正在开发中的个人 Web 项目（基于 Laravel 和 React）。
+> 一个正在运行的 Web 交易平台：内容、商品、余额、支付、复式记账，一套 Laravel 13 + React 19 的全栈实现。
+
+[![在线地址](https://img.shields.io/badge/在线-xiaoxia.ren-2ea44f?style=flat-square)](https://xiaoxia.ren)
+[![PHP](https://img.shields.io/badge/PHP-8.5-777bb4?style=flat-square)](https://www.php.net/)
+[![Laravel](https://img.shields.io/badge/Laravel-13.46-ff2d20?style=flat-square)](https://laravel.com/)
+[![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square)](https://react.dev/)
+[![Tests](https://img.shields.io/badge/tests-229%20passed-brightgreen?style=flat-square)](#质量保障)
+[![License](https://img.shields.io/badge/license-Proprietary-red?style=flat-square)](./LICENSE)
+
+**在线访问：** https://xiaoxia.ren
+
+---
+
+## 这是什么
+
+嗣夏是一个**个人开发的全栈交易平台**，覆盖从内容浏览、商品下单、余额扣费到支付回调、复式记账、售后对账的完整链路。
+
+后端用 Laravel 13 的**模块化单体**组织业务，前端用 React 19 + TypeScript + TanStack Router 构建 SPA，交易与资金部分采用**复式记账**保证账实一致。
+
+> 📌 项目仍在持续开发中，部分功能（如微信支付、积分明细）尚未接入，详见 [已知问题](./docs/known-issues.md)。
+
+---
+
+## 已实现功能
+
+### 用户体系
+- ✅ 注册 / 登录（Sanctum Token + UID 签名双兼容）
+- ✅ 地址管理、浏览历史、收藏
+- 🚧 个人中心（页面已建，改密 / 资料提交逻辑待完善）
+- ✅ 消息中心、未读数
+
+### 商品与内容
+- ✅ 商品列表 / 详情 / 分类（API 驱动）
+- ✅ 文章列表 / 详情 / 分类
+- ✅ 商品评论、搜索与筛选
+
+### 交易链路
+- ✅ 购物车（增删改查）
+- ✅ 结算预览 → 提交订单 → 发起支付
+- ✅ 支付宝支付接入（`yansongda/pay` v3，公钥证书模式）
+- ✅ 支付回调闭环 + 5 分钟兜底对账
+- ✅ 订单状态机（8 种状态流转）
+- ✅ 订单取消 / 售后申请
+
+### 资金与记账
+- ✅ 钱包余额（毫单位精度）
+- ✅ **复式记账**：每笔资金流动产生借贷成对分录
+- ✅ 平台收款 + 手续费分录
+- ✅ 冻结 / 解冻 / 退款完整链路
+- ✅ 提现审批流（申请 → 审批 → 打款 / 拒绝）
+- ✅ 账本与钱包余额同步校验
+
+### 技能服务与 AI
+- ✅ 技能商品发布 / 审核 / 上下架
+- ✅ 技能调用计费（按次扣费，幂等保护）
+- ✅ AI Provider 智能路由（最低成本优先 + 熔断 + 故障转移）
+
+### 分销
+- ✅ 分销员绑定与订单佣金
+
+### 团队（后端就绪，前端待接入）
+- 🚧 团队账户与成员管理（后端 API + 测试已就绪，前端页面未接入）
+- 🚧 团队计费（审计留痕，同上）
+
+### 管理后台（16 个页面）
+- ✅ 仪表盘 / 用户管理 / 订单管理 / 商品管理 / 分类管理
+- ✅ 财务审批 / 提现审核 / 钱包管理 / 账本查看
+- ✅ 技能审核 / AI Provider 管理 / API 调用记录 / API Key 管理
+- ✅ 队列监控 / 系统状态 / 支付自检工具
+- ✅ 权限分层（普通管理员 / 财务管理员 / 超级管理员）
+
+---
 
 ## 技术栈
-- 后端：Laravel 13 / MySQL / Redis
-- 前端：React 19 / TypeScript / Vite
 
-## 包含功能
-- 用户注册与登录
-- 商品展示与下单
-- 简单的余额扣费系统
-- 支付宝支付接入（沙箱测试完毕）
+### 后端
+| 项 | 版本 / 说明 |
+|---|---|
+| **PHP** | 8.5 |
+| **Laravel** | 13.46 |
+| **数据库** | MySQL 8 |
+| **缓存** | Redis |
+| **认证** | Sanctum + UID 签名中间件 |
+| **支付** | yansongda/pay v3（支付宝公钥证书） |
+| **静态分析** | PHPStan + Larastan |
+| **测试** | PHPUnit 12 + Paratest |
 
-## 运行方式
-1. `composer install`
-2. `npm install`
-3. `cp .env.example .env` 并配置数据库
-4. `php artisan key:generate`
-5. `php artisan migrate`
-6. `npm run build`
-7. `php artisan serve`
+### 前端
+| 项 | 版本 / 说明 |
+|---|---|
+| **React** | 19 |
+| **TypeScript** | 6.x（strict） |
+| **构建** | Vite 8 |
+| **路由** | TanStack Router（文件路由） |
+| **数据请求** | TanStack Query |
+| **UI** | Radix UI + Tailwind CSS |
+| **表单** | React Hook Form + Zod |
+| **测试** | Vitest + Testing Library |
+| **国际化** | i18next（中 / 英） |
+
+### 工程化
+- **CI**：GitHub Actions（后端 + 前端 + 覆盖率阈值）
+- **架构治理**：`check-architecture.mjs`
+- **安全**：secretlint 密钥扫描
+
+---
+
+## 系统架构
+
+### 模块化单体
+
+```
+app/Modules/
+├── Order/         订单
+├── Wallet/        钱包
+├── Ledger/        复式记账
+├── Product/       商品
+├── Team/          团队
+├── Skill/         技能服务
+├── AiProvider/    AI 供应商
+└── Distributor/   分销
+```
+
+模块间通过 **Contracts** 通信，禁止直接引用内部类或裸表，由架构测试 `ModuleBoundaryTest` 强制执行。
+
+### 复式记账
+
+所有资金流动通过 `WalletService` / `LedgerService`，每笔生成成对分录（credit / debit），任何时刻 `Σ(credit) = Σ(debit)`，由 `LedgerServiceTest` 持续校验。
+
+### 认证体系
+
+- **Sanctum Token**：管理后台、长期登录
+- **UID 签名**：HMAC-SHA256，高频无状态场景
+
+---
+
+## 快速开始
+
+### 环境要求
+
+- PHP **8.5+**、Composer
+- Node.js **20+**
+- MySQL 8 / Redis
+
+### 一键初始化
+
+```bash
+composer setup
+```
+
+### 手动启动
+
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+npm run build
+php artisan serve
+```
+
+前端开发：`npm run dev`
+
+---
+
+## 常用命令
+
+### 后端
+```bash
+composer check          # Pint + PHPStan + PHPUnit
+composer test           # PHPUnit
+composer analyse        # PHPStan
+composer format:test    # Pint
+```
+
+### 前端
+```bash
+npm run dev             # Vite 开发
+npm run build           # 生产构建
+npm run typecheck       # tsc --noEmit
+npm run lint            # ESLint
+npm run test:coverage   # Vitest
+npm run verify          # typecheck + arch:check
+```
+
+---
+
+## 项目结构
+
+```
+app/Modules/       业务模块
+app/Http/          HTTP 层
+config/            配置
+database/          迁移
+docs/              项目文档
+public/build/      前端构建产物
+resources/         Laravel 视图、AI 审查技能
+routes/            路由
+src/               前端 React + TypeScript
+tests/             后端测试
+scripts/           工具脚本
+```
+
+---
+
+## 质量保障
+
+| 门禁 | 结果 |
+|---|---|
+| 后端测试 | 229 passed / 841 assertions |
+| 后端静态分析 | PHPStan Level 5 · 0 error |
+| 前端类型检查 | tsc --noEmit · 0 error |
+| 前端架构检查 | 通过 |
+| 前端构建 | Vite 成功 |
+| CI 覆盖率阈值 | 后端 ≥ 35% |
+
+---
+
+## 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [使用说明书](./docs/使用说明书.md) | 商家 + 用户操作指南 |
+| [已知问题](./docs/known-issues.md) | 未修复问题清单 |
+| [技术债](./docs/tech-debt.md) | 已修复 / 未修复技术债 |
+| [进度看板](./docs/progress.md) | 功能进度 |
+| [运维手册](./docs/ops.md) | 部署、备份、回滚 |
+| [ADR](./docs/adr/) | 架构决策记录 |
+
+---
+
+## 部署
+
+- 域名：https://xiaoxia.ren
+- Nginx + PHP-FPM 8.5 + MySQL 8 + Redis
+- SSL：Let's Encrypt
+- 支付回调：`POST /api/v1/payment/notify/alipay`
+
+详见 [docs/ops.md](./docs/ops.md)。
+
+---
+
+## 许可证
+
+**Proprietary（私有商业项目）**，保留所有权利。详见 [LICENSE](./LICENSE)。
+
+---
 
 ## 备注
-- 个人业余时间开发，还在完善中。
-- 目前重点在核心交易链路，部分页面可能还不完整。
+
+- 项目持续开发中
+- 当前重点：核心交易链路、支付对账、账本一致性
+- 金额单位：**毫（1 元 = 1000 毫）**
