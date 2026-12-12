@@ -12,6 +12,8 @@ interface Props {
   addToCart: () => void | Promise<void>;
   buyNow: () => void | Promise<void>;
   buying: boolean;
+  /** 演示商品：不可进入交易链路，购买/加购按钮置灰。 */
+  isDemo?: boolean;
 }
 
 const CATEGORY_LABEL: Record<Product["category"], string> = {
@@ -33,6 +35,7 @@ export function ProductPurchasePanel({
   addToCart,
   buyNow,
   buying,
+  isDemo = false,
 }: Props) {
   return (
     <div className="flex flex-col">
@@ -118,16 +121,17 @@ export function ProductPurchasePanel({
           size="lg"
           className="flex-1 rounded px-6"
           onClick={() => void buyNow()}
-          disabled={buying}
+          disabled={buying || isDemo}
         >
           <Zap className="size-4" />
-          {buying ? "提交中…" : "立即购买"}
+          {isDemo ? "演示商品" : buying ? "提交中…" : "立即购买"}
         </Button>
         <Button
           size="lg"
           variant="outline"
           className="flex-1 rounded px-6"
           onClick={() => void addToCart()}
+          disabled={isDemo}
         >
           <ShoppingBag className="size-4" />
           加入购物车
