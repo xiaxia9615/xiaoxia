@@ -52,7 +52,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.5'
+          php-version: '8.6'
           extensions: pdo_mysql, redis, pcov
           coverage: pcov
           ini-values: pcov.enabled=1, pcov.directory=app
