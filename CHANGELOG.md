@@ -5,6 +5,73 @@
 
 ---
 
+## 2026-12-13
+
+### Changed
+- **依赖升级**：后端 39 个包（laravel/framework 13.46、phpstan 2.4、sanctum 4.5 等），前端 162 个包（Vite 8.4.2、Vitest 5.1.2、Radix 全家桶、TanStack 系列）
+- **PHPStan 死规则清理**：`--fix` 清 7 条失效 ignore 规则，配置收紧到 `reportUnmatchedIgnoredErrors` 默认
+- **mock 路由条件修正**：`routes/api.php` 的 notify mock 改用 `payment.allow_mock` 开关，`phpunit.xml` 补 `APP_ENV=testing`
+
+### Fixed
+- **ESLint exhaustive-deps**：`use-product-detail.ts` 解构 `productQuery` 稳定依赖，`--max-warnings=0` 下 0 warning
+- **商品交易链路单一真相源**（重大）：
+  - `Product` 类型新增 `source: "api" | "demo"` 字段
+  - `fetchProducts` / `fetchProduct` 去掉静默 fallback，失败抛错或返回 `undefined`
+  - `use-product-detail.ts` 引入 `ProductState` 四态状态机（loading / notfound / error / ok）
+  - 详情页接状态机：loading 骨架、notfound「商品不存在或已下架」、error「加载失败」+ 重试
+  - 演示商品购买/加购按钮置灰，不再「点了才知道不能买」
+
+### Removed
+- 删除临时源码导出页 `/source-export`，Vite 打包产物减少 ~1.28 MB
+- 删除 `CONTRIBUTING.md`（内容已并入 README 贡献节）
+- 删除 `docs/audit-2026-11-14.md`（一次性排查报告，结论已并入 known-issues / tech-debt）
+- 清理 17 个测试订单，账本仍平衡
+- 清理 Nginx 备份配置 2 个
+
+### Docs
+- README 重写（26 → 256 行），补全定位、功能清单、技术栈、架构、快速开始、质量保障、文档索引、部署
+- 修正 README 5 处与实际不符的表述（PHPStan Level 5、TypeScript 6.x、团队前端未接入、个人中心空实现、管理后台 16 页）
+- 认证表述精确化：Sanctum 为主，UID 签名未启用
+- `known-issues.md`：关闭 2 条（KI-TMP-01、KI-P2-07）、删除 1 条作废条目（KI-P2-05）、修正 1 条数字（KI-P1-04 四个→五个模块），待处理 20 → 17
+- `progress.md`：测试基线 224 → 229、HEAD 同步
+- 新增 `scripts/health-audit.sh`（系统性体检脚本）
+
+### Ops
+- Nginx 访问日志开启（`/var/log/nginx/xiaoxia.access.log` + error.log）
+- logrotate 配置：每日轮转、保留 14 天、压缩
+
+---
+
+## 2026-12-01 ~ 2026-12-11
+
+### Added
+- 支付回调闭环 + 5 分钟定时对账兜底
+- 商品表单金额单位对齐毫（×100 → ×1000）
+- 首页「离位·能力」板块，展示技能市场前 4 个技能
+- `laravel-review` AI 审查技能（4 个检查文件）
+- 全量测试脚本（Pint + PHPStan + PHPUnit + TS + ESLint + Vitest + Build）
+- 技能订单状态展示与统计
+- 订单状态契约测试
+
+### Changed
+- LICENSE 从 AGPL 改为 proprietary，删除商业双轨表述
+- ESLint 改为全量 `--max-warnings=0`，RHF watch 已知 warning 局部禁用
+- 测试环境强制 mock 网关 + 日志走 null channel
+- 金额展示统一按毫（`/100` → `/1000`）
+
+### Fixed
+- **支付回调补平台收款 + 手续费分录**，修复平台账户余额缺口
+- 修复金额单位多乘 10 倍（price 和 amount 均为毫）
+- `Pay::config` 加 `_force` 强制覆盖单例，修复真实网关 `ServiceNotFoundException`
+- `UidAuth` 同步用户到默认 guard，修复 `auth()->id()` 为 null 导致管理端写入失败
+- 购物订单支付回调闭环 + 定时对账兜底
+
+### Removed
+- 删除过时的 hash 路由时代 E2E 测试（与 TanStack Router 不兼容）
+- 删除 CLA 协议，历史文档标注 AGPL 已废弃
+
+---
+
 ## 2026-11-30
 
 ### Fixed
