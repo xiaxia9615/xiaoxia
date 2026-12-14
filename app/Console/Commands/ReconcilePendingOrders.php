@@ -13,26 +13,15 @@ use Throwable;
 
 final class ReconcilePendingOrders extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'orders:reconcile {--minutes=5}';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
     protected $description = '对账超时未支付订单：主动查单兜底，防止回调丢失导致订单永远 pending';
 
-    /**
-     * Execute the console command.
-     */
     public function handle(): int
     {
-        $minutes = (int) $this->option('minutes');
+        // PHP 8.6 特性：clamp()
+        // 强制将分钟数限制在 1 到 60 之间，防止恶意或错误参数导致全表扫描
+        $minutes = clamp((int) $this->option('minutes'), 1, 60);
 
         $orders = Order::query()
             ->where('status', OrderStatus::Pending)

@@ -18,7 +18,11 @@ final class CircuitBreaker
     /** 连续失败多少次后触发熔断 */
     private const FAILURE_THRESHOLD = 3;
 
-    /** 熔断持续时间（秒），到期自动恢复试探 */
+    /**
+     * 熔断持续时间（秒），到期自动恢复试探。
+     * 注：由于 Laravel Cache 仅支持 int/DateInterval，此处保留 int。
+     * 若未来独立于框架重构，可迁移至 PHP 8.6 Time\Duration。
+     */
     private const OPEN_SECONDS = 60;
 
     private const KEY_OPEN_PREFIX = 'circuit_breaker:provider:';
