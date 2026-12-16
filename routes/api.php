@@ -142,7 +142,7 @@ Route::middleware('uid.auth')->prefix('v1')->group(function (): void {
     Route::post('orders/{id}/confirm', [OrderController::class, 'confirm']);
 
     // Admin（管理员接口，仅管理员可用：admin 中间件校验 is_admin）
-    Route::middleware('admin')->group(function (): void {
+    Route::middleware(['admin', 'throttle.user_or_ip:admin_per_minute'])->group(function (): void {
         Route::get('admin/orders', [AdminOrderController::class, 'apiIndex']);
         Route::get('admin/orders/export', [AdminOrderController::class, 'apiExport']);
         Route::get('admin/orders/{id}', [AdminOrderController::class, 'apiShow'])->whereNumber('id');
