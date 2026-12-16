@@ -4,7 +4,9 @@
 - 权限: users.is_admin = 1
 - spatie/laravel-permission 已安装，但当前判定走 is_admin 字段，不用 hasRole
 
-### 页面清单（截至 2026-11-08，约 24 个页面 / 30+ 路由）
+### 页面清单
+
+> 页面以 `src/routes/` 目录为准；下表为 `/admin/*` 主要页面。
 
 | 路径 | 功能 | 状态 |
 |------|------|------|

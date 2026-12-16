@@ -210,7 +210,7 @@ scripts/           工具脚本
 
 | 门禁 | 结果 |
 |---|---|
-| 后端测试 | 229 passed / 841 assertions |
+| 后端测试 | 268 passed / 935 assertions |
 | 后端静态分析 | PHPStan Level 5 · 0 error |
 | 前端类型检查 | tsc --noEmit · 0 error |
 | 前端架构检查 | 通过 |

@@ -25,4 +25,14 @@ grep -rn "TODO\|FIXME\|HACK\|XXX" src/ app/ routes/ config/ >>"$R/05-debt.log" 2
 echo "== 6. 配置一致性 ==" | tee "$R/06-config.log"
 grep -nE "APP_ENV|ALLOW_MOCK_PAYMENT|PAYMENT_GATEWAY" .env .env.example phpunit.xml >>"$R/06-config.log" 2>&1
 
+echo "== 7. 文档一致性 ==" | tee "$R/07-doc-consistency.log"
+ACTUAL=$(php artisan test 2>&1 | grep -oE '[0-9]+ passed' | head -1)
+echo "实际测试数: $ACTUAL" | tee -a "$R/07-doc-consistency.log"
+if grep -q "$ACTUAL" README.md docs/progress.md 2>/dev/null; then
+    echo "✅ README / progress.md 测试数与实际一致" | tee -a "$R/07-doc-consistency.log"
+else
+    echo "⚠️ 文档测试数与实际不符（实际: $ACTUAL）" | tee -a "$R/07-doc-consistency.log"
+    grep -nE '[0-9]+ passed' README.md docs/progress.md | head -5 | tee -a "$R/07-doc-consistency.log"
+fi
+
 echo "报告目录：$R"
