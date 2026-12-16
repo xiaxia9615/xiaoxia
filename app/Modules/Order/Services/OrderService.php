@@ -36,26 +36,32 @@ final class OrderService
      *
      * @throws RuntimeException 商品不存在或未上架
      */
-    public function createOrder(int $userId, int $productId): Order
+    public function createOrder(int $userId, int $productId, int $quantity = 1): Order
     {
+        if ($quantity < 1 || $quantity > 99) {
+            throw new RuntimeException('购买数量无效');
+        }
+
         $product = Product::query()->find($productId);
 
         if (! $product || $product->status !== 1) {
             throw new RuntimeException('商品不存在或未上架');
         }
 
-        return $this->insertWithOrderNoRetry(function () use ($product, $userId): Order {
+        return $this->insertWithOrderNoRetry(function () use ($product, $userId, $quantity): Order {
             return Order::create([
                 'order_no' => $this->generateOrderNo(),
                 'user_id' => $userId,
                 'product_id' => $product->id,
-                // products.price 和 orders.amount 单位都是「毫」，直接使用
-                'amount' => (int) $product->price,
+                'quantity' => $quantity,
+                // products.price 和 orders.amount 单位都是「毫」，金额 = 单价 × 数量
+                'amount' => (int) $product->price * $quantity,
                 'product_name' => $product->name,
                 'product_snapshot' => [
                     'id' => $product->id,
                     'name' => $product->name,
                     'price' => (int) $product->price,
+                    'quantity' => $quantity,
                     'type' => (int) $product->type,
                     'description' => $product->description,
                     'nature' => $product->nature,

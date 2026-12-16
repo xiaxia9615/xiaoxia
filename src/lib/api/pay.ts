@@ -109,6 +109,7 @@ export async function buyAdd(input:
     };
   } else {
     body.product_id = input.goodsData[0]?.goods_id ?? 0;
+    body.stock = input.goodsData[0]?.stock ?? 1;
     return request<BuyAddData>("/buy/add", {
       method: "POST",
       auth: true,

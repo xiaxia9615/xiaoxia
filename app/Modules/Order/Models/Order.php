@@ -36,6 +36,7 @@ class Order extends Model
         'user_id',
         'product_id',
         'amount',
+        'quantity',
         'product_name',
         'product_snapshot',
         'status',
@@ -49,6 +50,7 @@ class Order extends Model
     {
         return [
             'amount' => 'integer',
+            'quantity' => 'integer',
             'product_snapshot' => 'array',
             'status' => OrderStatus::class,
             'paid_at' => 'datetime',

@@ -92,6 +92,15 @@ export function useCartPage(loggedIn: boolean) {
       return;
     }
 
+    // 临时限制：后端 buyAdd 仅支持单品，前端循环会生成多单但只支付首个。
+    // 先限制一次结算一件，避免「付 1 件白拿 N 件」的漏洞。
+    if (cartIds.length > 1) {
+      toast.info("当前一次只能结算一件商品", {
+        description: "请先移除多余商品，或逐件下单。",
+      });
+      return;
+    }
+
     track(TRACK_EVENTS.beginCheckout, { itemCount: cartIds.length });
     await navigate({ to: "/checkout", search: { ids: cartIds.join(",") } });
   };

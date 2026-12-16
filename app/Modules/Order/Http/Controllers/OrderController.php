@@ -93,12 +93,13 @@ final class OrderController
     public function buyAdd(Request $request): JsonResponse
     {
         $productId = (int) $request->input('product_id');
+        $quantity = (int) $request->input('stock', 1);
         if ($productId <= 0) {
             return response()->json(['code' => 422, 'msg' => '商品 ID 无效', 'data' => null], 422);
         }
 
         try {
-            $order = $this->service->createOrder((int) $request->user()->id, $productId);
+            $order = $this->service->createOrder((int) $request->user()->id, $productId, $quantity);
         } catch (RuntimeException $e) {
             return response()->json(['code' => 422, 'msg' => $e->getMessage(), 'data' => null], 422);
         }
