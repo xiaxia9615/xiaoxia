@@ -44,7 +44,7 @@
 | 现象 | ADR-004 遗留：修复前已支付订单的开发者/达人分账在 `ledger_entries` 有记录，但 `wallets.balance` 未同步 |
 | 影响 | 账实不一致，用户余额可能少于应得，属资损风险 |
 | 证据 | `docs/tech-debt.md` 「P2-数据：历史资金数据修复（ADR-004 遗留）」；`docs/adr/ADR-004-refund-wallet-consistency.md` |
-| 状态 | `待处理` |
+| 状态 | `已解决 2026-12-14`（ledger:audit 排查无差异 + 定期审计） |
 | 建议 | 先写**只读**对账脚本，产出差异报表人工复核，确认后再执行写入；严禁直接跑回填脚本 |
 
 ---
@@ -57,7 +57,7 @@
 | 当前状态 | `.env` 中 `VITE_APP_KEY` 不存在（grep 计数 0），前端 `APP_KEY` 恒为空串，`if (uid && APP_KEY)` 恒假，该分支从未执行；`public/build` 中检索 APP_KEY 前 6 位命中 0 个文件，密钥未被打包 |
 | 风险 | 若为使该分支生效而设置 `VITE_APP_KEY = APP_KEY`，APP_KEY 会被 Vite 内联进前端产物公开发布，可解密 `AiProvider.api_key` 并伪造任意 uid 签名冒充用户；若只设 `VITE_APP_KEY` 而不等于 APP_KEY，则签名必然失败，6 个挂 `uid.auth` 的模块路由组全部 401 |
 | 证据 | `app/Http/Middleware/UidAuth.php:88`、`src/lib/api/request.ts:15,142-147`、`.env` 无该键、`public/build` 无命中 |
-| 状态 | `待处理` |
+| 状态 | `不处理`（死代码已确认，保持 VITE_APP_KEY 不配置即可） |
 | 建议 | 废弃前端持有签名密钥的做法，改由后端签发短时 ticket。若必须保留，签名密钥须独立于 APP_KEY，并在 `.env.example` 注明此值绝不可等于 APP_KEY |
 
 ---
@@ -84,14 +84,14 @@
 | 状态 | `待处理` |
 | 建议 | 明确是「本期不做」还是「漏做」；若不做，前端对应入口应隐藏而非留空壳 |
 
-### ~~KI-P1-03 重置密码弹窗为空实现~~（✅ 已排查：相关接口已完整实现，此前为误判）
+### ~~KI-P1-03 重置密码弹窗为空实现~~（✅ 已解决 2026-12-16：发码接口 + 弹窗表单 + 5 个测试）
 
 | 项 | 内容 |
 |---|---|
 | 现象 | `src/features/account/reset-password-dialog.tsx` 重置密码功能未实现 |
 | 影响 | 用户忘记密码后无自助找回路径 |
 | 证据 | `docs/progress.md` 「`reset-password-dialog.tsx` 重置密码功能为空实现」 |
-| 状态 | `待处理` |
+| 状态 | `已解决 2026-12-16` |
 | 建议 | 与 KI-P1-02 合并为一个「账号自助服务」需求批次处理 |
 
 ### KI-P1-04 五个后端模块零测试覆盖（Aftersale / ApiKey / Favor / Goods / System）
@@ -134,7 +134,7 @@
 | 对比 | 登录、注册、短信、技能网关均已配置 `throttle.user_or_ip:*` |
 | 影响 | 管理员 token 一旦泄露，攻击者可无限次调用 `admin/orders/export`、`admin/users/{id}/roles` 等高价值接口批量拉取数据或反复尝试越权 |
 | 证据 | `grep admin routes/api.php` 后统计 throttle 命中数为 0 |
-| 状态 | `待处理` |
+| 状态 | `已解决 2026-12-16`（throttle.user_or_ip:admin_per_minute + AdminRateLimitTest） |
 | 建议 | 在 `Route::middleware('admin')` 组外层统一挂 `throttle.admin_api`（如 120/分钟），导出类接口单独收紧 |
 
 ---
@@ -178,7 +178,7 @@
 | 现象 | `react-hooks/incompatible-library`，位置为某表单组件的 `const nature = form.watch("nature")`，属 React Hook Form 的 `watch()` 无法安全 memoize |
 | 影响 | 目前 0 error，但会阻碍把 lint 提升为严格门禁 |
 | 证据 | 本次实测 `npx eslint .` 输出 `1 problem (0 errors, 1 warning)` |
-| 状态 | `待处理` |
+| 状态 | `已解决 2026-12-13`（useMemo 解构依赖，ESLint 0 warning） |
 | 建议 | 改用 `useWatch` 或 `getValues` + 订阅，消除告警后把 lint 设为 CI 阻断项 |
 
 ### KI-P2-06 前端路由层测试薄弱

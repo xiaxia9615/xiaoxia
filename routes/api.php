@@ -85,6 +85,11 @@ Route::prefix('v1')->group(function (): void {
     Route::post('verify/send', function () {
         return response()->json(['code' => 0, 'msg' => 'ok', 'data' => []]);
     });
+
+    // 重置密码（匿名接口，60 秒限流）
+    Route::post('user/reset-password/send', [UserProfileController::class, 'sendResetCode'])
+        ->middleware('throttle.user_or_ip:sms_per_minute');
+    Route::post('user/reset-password', [UserProfileController::class, 'resetPassword']);
 });
 
 // ===== 需登录路由 =====
@@ -131,7 +136,6 @@ Route::middleware('uid.auth')->prefix('v1')->group(function (): void {
     Route::post('user/update', [UserProfileController::class, 'update']);
     Route::post('user/password', [UserProfileController::class, 'password']);
     Route::get('user/integral', [UserProfileController::class, 'integral']);
-    Route::post('user/reset-password', [UserProfileController::class, 'resetPassword']);
 
     // 原有路由（保留）
     Route::get('orders', [OrderController::class, 'index']);

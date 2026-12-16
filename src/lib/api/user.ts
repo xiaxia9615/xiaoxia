@@ -193,6 +193,18 @@ export async function changePassword(
   });
 }
 
+/**
+ * 发送重置密码验证码到邮箱（60 秒频控）。
+ * 调用 POST /api/v1/user/reset-password/send。
+ */
+export async function sendResetCode(email: string): Promise<void> {
+  await request<Record<string, unknown>>("/v1/user/reset-password/send", {
+    method: "POST",
+    body: { email },
+    auth: false,
+  });
+}
+
 /** 重置密码（邮箱+验证码）。调用 POST /api/v1/user/reset-password。 */
 export async function resetPassword(
   email: string,

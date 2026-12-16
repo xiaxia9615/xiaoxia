@@ -9,6 +9,8 @@ use App\Modules\Wallet\Models\Wallet;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 final class UserProfileController extends Controller
@@ -139,6 +141,68 @@ final class UserProfileController extends Controller
                 'list' => [],
                 'total' => 0,
             ],
+        ]);
+    }
+
+    /**
+     * 发送重置密码验证码到邮箱（60 秒频控）.
+     */
+    public function sendResetCode(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => 'required|email|max:255',
+        ]);
+
+        $email = $data['email'];
+        $cacheKey = 'pwd_reset:'.$email;
+        $throttleKey = 'pwd_reset_throttle:'.$email;
+
+        // 60 秒频控（防止连续点击）
+        if (cache()->has($throttleKey)) {
+            return response()->json([
+                'code' => 1,
+                'msg' => '请求过于频繁，请稍后重试',
+            ], 429);
+        }
+
+        // 防邮箱枚举：用户不存在也返回成功，不泄露注册状态
+        $user = User::where('email', $email)->first();
+        if ($user === null) {
+            return response()->json([
+                'code' => 0,
+                'msg' => '如果该邮箱已注册，验证码已发送',
+                'data' => [],
+            ]);
+        }
+
+        $code = str_pad((string) mt_rand(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        try {
+            Mail::raw(
+                "您的重置密码验证码是：{$code}，10 分钟内有效。如非本人操作请忽略。",
+                function ($msg) use ($email): void {
+                    $msg->to($email)->subject('重置密码验证码');
+                },
+            );
+        } catch (\Throwable $e) {
+            Log::error('sendResetCode mail failed', [
+                'email' => $email,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'code' => 1,
+                'msg' => '邮件发送失败，请稍后重试',
+            ], 500);
+        }
+
+        cache()->put($cacheKey, $code, 600);
+        cache()->put($throttleKey, 1, 60);
+
+        return response()->json([
+            'code' => 0,
+            'msg' => '验证码已发送',
+            'data' => [],
         ]);
     }
 
