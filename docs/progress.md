@@ -1,12 +1,12 @@
 # 项目开发进度看板
 
-> 最后更新：2026-12-12 | 状态：前后端联调排雷完成（鉴权/参数/图片路径/购物车下单全修复），全站图片域名拼接统一至 resolveImageUrl，21 目录 / 18 模块注册
+> 最后更新：2026-12-16 | 状态：前后端联调排雷完成（鉴权/参数/图片路径/购物车下单全修复），全站图片域名拼接统一至 resolveImageUrl，21 目录 / 18 模块注册
 
 ## 📊 核心数据
 
 | 维度 | 状态 | 说明 |
 |---|---|---|
-| 测试基线 | **229 passed / 841 断言** | 全绿，含新增的订单状态契约测试 | 全绿；本仓库历史删除 16 个 Admin/Blade 测试文件（`b906a59`/`6e17c32`/`febedeb`），上一版看板记录的 236 已不适用 |
+| 测试基线 | **268 passed / 935 断言** | 全绿，含新增的订单状态契约测试 | 全绿；本仓库历史删除 16 个 Admin/Blade 测试文件（`b906a59`/`6e17c32`/`febedeb`），上一版看板记录的 236 已不适用 |
 | CI/CD | 已上线且持续转绿 | GitHub Actions（PHP 8.5 + MySQL 8.0 + Redis 7），tsc 作为唯一强类型安全网 |
 | 架构守卫 | 6 规则 + 12 路由预算 | 模块边界 + 防裸查 + 防绕过 WalletService + 路由体积/提交逻辑（`check-architecture.mjs`）；当前 `src/routes/admin/skills.tsx` 待迁移 |
 | 静态分析 | Larastan 0 errors + Pint 0 issues | 已接入 |
@@ -14,7 +14,7 @@
 | 模块数 | **21 个目录 / 18 个注册** | app/Modules/ 下 21 个目录；config/modules.php list 注册 18 个（含 ServiceProvider）；Goods/Favor/Aftersale 仅有 Http/Controllers 目录，无 ServiceProvider，未纳入 list |
 | 路由总数 | 111 条（`artisan route:list --json` 口径） | 含 Admin JSON API + API + SPA 兜底 |
 | Git 远程 | origin → Gitee + GitHub 双推 | 私有化仓库 |
-| Git HEAD | `c5d62d7` | docs: 补齐 README 认证/支付表述，清理 known-issues 悬空引用 |
+| Git HEAD | `06869bd` | test(favor, goods): 补全 Favor / Goods 模块测试，关闭 KI-P1-04 |
 
 ## 🟢 已完成
 
