@@ -94,14 +94,14 @@
 | 状态 | `已解决 2026-12-16` |
 | 建议 | 与 KI-P1-02 合并为一个「账号自助服务」需求批次处理 |
 
-### KI-P1-04 五个后端模块零测试覆盖（Aftersale ✅ / ApiKey ✅ / Favor / Goods / System）
+### ~~KI-P1-04 五个后端模块零测试覆盖~~（✅ 已解决 2026-12-16：Aftersale / ApiKey / Favor / Goods 已补测试；System 为运维监控类，health 依赖 systemctl 不适合单测，不纳入强制范围）
 
 | 项 | 内容 |
 |---|---|
 | 现象 | `Aftersale`、`Favor`、`Goods`、`System` 四个模块无任何测试文件 |
 | 影响 | 改动无回归防线；其中 `Aftersale`（售后）与 `Favor`（收藏）属用户可见链路 |
 | 证据 | 本次实测 `tests/` 按模块统计：Aftersale 0、Favor 0、Goods 0、System 0；当前总覆盖率 45.5% |
-| 状态 | `待处理` |
+| 状态 | `已解决 2026-12-16` |
 | 建议 | 每模块先补 3 个最小用例（正常路径 + 边界 + 越权），再谈覆盖率 |
 
 ### KI-P1-05 部署与回滚未标准化
