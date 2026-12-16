@@ -94,7 +94,7 @@
 | 状态 | `已解决 2026-12-16` |
 | 建议 | 与 KI-P1-02 合并为一个「账号自助服务」需求批次处理 |
 
-### KI-P1-04 五个后端模块零测试覆盖（Aftersale / ApiKey / Favor / Goods / System）
+### KI-P1-04 五个后端模块零测试覆盖（Aftersale ✅ / ApiKey ✅ / Favor / Goods / System）
 
 | 项 | 内容 |
 |---|---|
