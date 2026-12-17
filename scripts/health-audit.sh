@@ -35,4 +35,7 @@ else
     grep -nE '[0-9]+ passed' README.md docs/progress.md | head -5 | tee -a "$R/07-doc-consistency.log"
 fi
 
+echo "== 8. 前后端路由对齐 ==" | tee "$R/08-route-contract.log"
+bash scripts/check-route-contract.sh >>"$R/08-route-contract.log" 2>&1 || true
+
 echo "报告目录：$R"
