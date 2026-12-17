@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * 数据流终端：模拟一条主链路请求在五个域之间的流转。
+ * 数据流终端：模拟一条主链路请求在各模块之间的流转。
  * 内容来自契约登记表的主链路接口，非真实请求。
  */
 
@@ -12,11 +12,11 @@ interface StreamLine {
 }
 
 const CHAIN: StreamLine[] = [
-  { domain: "乾·auth", path: "POST /login", ms: 42 },
-  { domain: "坎·goods", path: "GET /goods/index", ms: 68 },
-  { domain: "巽·cart", path: "GET /cart/index", ms: 35 },
-  { domain: "兑·order", path: "POST /buy/index", ms: 121 },
-  { domain: "离·pay", path: "POST /pay/submit", ms: 187 },
+  { domain: "auth", path: "POST /login", ms: 42 },
+  { domain: "goods", path: "GET /goods/index", ms: 68 },
+  { domain: "cart", path: "GET /cart/index", ms: 35 },
+  { domain: "order", path: "POST /buy/index", ms: 121 },
+  { domain: "pay", path: "POST /pay/submit", ms: 187 },
 ];
 
 export function StreamTerminal() {
@@ -35,7 +35,7 @@ export function StreamTerminal() {
   return (
     <div className="border border-[var(--zhen-line)] bg-[var(--zhen-bg-deep)] p-4 font-mono text-[11px] leading-6">
       <div className="mb-3 flex items-center justify-between border-b border-[var(--zhen-line)] pb-2">
-        <span className="text-[var(--zhen-ink-dim)]">zhen / main-chain</span>
+        <span className="text-[var(--zhen-ink-dim)]">xiaoxia / main-chain</span>
         <span className="flex items-center gap-1.5 text-[var(--zhen-gold)]">
           <span className="size-1.5 animate-pulse rounded-full bg-[var(--zhen-gold)]" />
           RUNNING
@@ -64,9 +64,9 @@ export function StreamTerminal() {
 
       <div className="mt-3 border-t border-[var(--zhen-line)] pt-2 text-[var(--zhen-ink-dim)]">
         {count > CHAIN.length ? (
-          <span className="text-[var(--zhen-gold)]">五行归位 · 交易闭环 ✓</span>
+          <span className="text-[var(--zhen-gold)]">主链路完成 · 全部 200 ✓</span>
         ) : (
-          <span>阵法推演中…</span>
+          <span>请求链路演示中…</span>
         )}
       </div>
     </div>

@@ -44,14 +44,14 @@ export function SectionHead({
 /** 四象限服务位：取代原先的图标网格，改为卦爻式阵列。 */
 export function FourDomains() {
   const domains = [
-    { gua: "乾", name: "正品保障", desc: "源头严选，每一物皆可溯源", code: "auth.verify" },
-    { gua: "离", name: "极速配送", desc: "现货当天发出，链路实时可查", code: "order.ship" },
-    { gua: "坎", name: "七天无忧退", desc: "不满意可退换，逆向链路完整", code: "order.refund" },
-    { gua: "巽", name: "AI 导购", desc: "说预算与场景，替你挑合适的那一件", code: "guide.chat" },
+    { gua: "01", name: "正品保障", desc: "源头严选，每一物皆可溯源", code: "auth.verify" },
+    { gua: "02", name: "极速配送", desc: "现货当天发出，链路实时可查", code: "order.ship" },
+    { gua: "03", name: "七天无忧退", desc: "不满意可退换，逆向链路完整", code: "order.refund" },
+    { gua: "04", name: "AI 导购", desc: "说预算与场景，替你挑合适的那一件", code: "guide.chat" },
   ];
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-      <SectionHead title="四象·服务" code="four domains · service matrix" />
+      <SectionHead title="服务" code="services" />
       <div className="grid gap-px border border-border/70 bg-border/70 sm:grid-cols-2 lg:grid-cols-4">
         {domains.map((d) => (
           <div key={d.name} className="group bg-card p-6 transition-colors hover:bg-surface">
@@ -81,7 +81,7 @@ export function FeaturedGoods() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-      <SectionHead title="坎位·好物" code="goods · curated selection" action="查看全部" to="/products" />
+      <SectionHead title="精选商品" code="goods" action="查看全部" to="/products" />
       {isLoading ? (
         <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
@@ -123,17 +123,17 @@ export function GuideBanner() {
         <div className="relative max-w-xl">
           <div className="zhen-seal size-10 text-lg font-bold">问</div>
           <h2 className="zhen-seraph mt-5 text-3xl font-bold leading-snug text-[var(--zhen-ink)]">
-            不知选哪一件？入阵问一问
+            不知选哪一件？问 AI 导购
           </h2>
           <p className="mt-3 max-w-md text-sm leading-7 text-[var(--zhen-ink-dim)]">
-            告诉它预算、场景与喜好。导购会按你的条件在商品域里推演，
+            告诉它预算、场景与喜好，AI 导购会按条件筛选商品，
             给出最合适的那一件。
           </p>
           <Link
             to="/assistant"
             className="mt-6 inline-flex items-center gap-2 border border-[var(--zhen-cinnabar)] px-6 py-3 font-mono text-sm text-[var(--zhen-cinnabar-bright)] transition-colors hover:bg-[var(--zhen-cinnabar)] hover:text-white"
           >
-            开始问阵
+            开始对话
             <ArrowRight className="size-4" />
           </Link>
         </div>
@@ -146,7 +146,7 @@ export function GuideBanner() {
 export function DomainMatrix() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-      <SectionHead title="八卦·域图" code="eight domains · contract map" />
+      <SectionHead title="接口契约" code="api contracts" />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {EIGHT_TRIGRAMS.map((g) => (
           <div
@@ -233,7 +233,7 @@ export function FeaturedSkills() {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-      <SectionHead title="离位·能力" code="skills · ai capabilities" action="进入技能市场" to="/skills" />
+      <SectionHead title="技能服务" code="skills" action="进入技能市场" to="/skills" />
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => (
