@@ -64,6 +64,11 @@ export interface paths {
                          * @example 18642559314
                          */
                         phone: string;
+                        /**
+                         * @example login
+                         * @enum {string}
+                         */
+                        scene?: "register" | "login" | "bind_phone" | "change_phone";
                     };
                 };
             };
@@ -116,6 +121,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/wechat-mini-login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiV1AuthWechatMiniLogin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/redirect/{provider}": {
         parameters: {
             query?: never;
@@ -139,14 +160,18 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                404: {
+                200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": {
-                            /** @example The route api/v1/auth/redirect/github|weixin could not be found. */
-                            message?: string;
+                            /** @example 0 */
+                            code?: number;
+                            /** @example mock data */
+                            msg?: string;
+                            /** @example [] */
+                            data?: unknown[];
                         };
                     };
                 };
@@ -197,17 +222,12 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                500: {
+                302: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            /** @example 1 */
-                            code?: number;
-                            /** @example 支付宝登录配置异常 */
-                            message?: string;
-                        };
+                        "text/plain": string;
                     };
                 };
             };
@@ -227,8 +247,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** 支付宝授权回调：接收 auth_code，换取 user_id 和用户信息。 */
-        get: operations["AuthCodeUserId"];
+        /** 支付宝授权回调：接收 auth_code，换取 user_id，落地用户并签发 token。 */
+        get: operations["AuthCodeUserIdToken"];
         put?: never;
         post?: never;
         delete?: never;
@@ -447,6 +467,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payment/notify/wechat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiV1PaymentNotifyWechat"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment/notify/alipay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiV1PaymentNotifyAlipay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/products/categories/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiV1ProductsCategoriesTree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/security/publickey": {
         parameters: {
             query?: never;
@@ -479,7 +547,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/buy/index": {
+    "/api/v1/user/reset-password/send": {
         parameters: {
             query?: never;
             header?: never;
@@ -488,14 +556,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1BuyIndex"];
+        /** 发送重置密码验证码到邮箱（60 秒频控）. */
+        post: operations["60"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/v1/buy/add": {
+    "/api/v1/user/reset-password": {
         parameters: {
             query?: never;
             header?: never;
@@ -504,39 +573,37 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1BuyAdd"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pay/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+        /** 重置密码（通过邮箱验证码或管理员操作）. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Must be a valid email address.
+                         * @example gbailey@example.net
+                         */
+                        email: string;
+                        /**
+                         * @description Must be 6 characters.
+                         * @example miyvdl
+                         */
+                        code: string;
+                        /**
+                         * @description Must be at least 6 characters. Must not be greater than 32 characters.
+                         * @example j
+                         */
+                        new_password: string;
+                    };
+                };
+            };
+            responses: never;
         };
-        get?: never;
-        put?: never;
-        post: operations["postApiV1PaySubmit"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/pay/query": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getApiV1PayQuery"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -550,7 +617,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getApiV1UserProfile"];
+        /** 获取当前用户资料. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -568,7 +661,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1UserUpdate"];
+        /** 修改用户资料（name / phone / avatar）. */
+        post: operations["namePhoneAvatar"];
         delete?: never;
         options?: never;
         head?: never;
@@ -584,7 +678,29 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1UserPassword"];
+        /** 修改密码（需验证旧密码）. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example architecto */
+                        current_password: string;
+                        /**
+                         * @description Must be at least 6 characters. Must not be greater than 32 characters.
+                         * @example n
+                         */
+                        new_password: string;
+                    };
+                };
+            };
+            responses: never;
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -598,7 +714,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getApiV1UserIntegral"];
+        /** 用户积分/余额概览. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -607,16 +749,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/user/reset-password": {
+    "/api/v1/orders/{id}/accept": {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example architecto
+                 */
+                id: string;
+            };
             cookie?: never;
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1UserResetPassword"];
+        /** 开发者接单（技能服务专用） */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description The ID of the order.
+                     * @example architecto
+                     */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: never;
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example architecto
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiV1OrdersIdDeliver"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example architecto
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiV1OrdersIdConfirm"];
         delete?: never;
         options?: never;
         head?: never;
@@ -630,8 +838,57 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** API 订单列表：返回 JSON 分页数据，供前端后台使用。 */
-        get: operations["aPIJSON"];
+        /**
+         * API 订单列表：返回 JSON 分页数据，供前端后台使用。
+         *     支持筛选：keyword（order_no）、user_keyword（id/phone/email）、status、nature、date_from/date_to。
+         */
+        get: operations["aPIJSONkeywordorderNouserKeywordidphoneemailstatusnaturedateFromdateTo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 订单导出：复用筛选逻辑，streamDownload 输出 CSV。
+         *     字段：order_no, amount, status, nature, tracking_no, product_name, user_name, user_email, created_at。
+         */
+        get: operations["streamDownloadCSVorderNoAmountStatusNatureTrackingNoProductNameUserNameUserEmailCreatedAt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example 564
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * 订单详情（JSON API，供 React SPA Admin 后台使用）。
+         * @description 返回订单完整信息：买家、商品快照、物流、支付与状态。
+         */
+        get: operations["JSONAPIReactSPAAdmin"];
         put?: never;
         post?: never;
         delete?: never;
@@ -668,6 +925,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{id}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example 564
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /**
+         * 查询物流轨迹（JSON API）。
+         * @description 返回订单的物流单号、快递公司及轨迹信息。
+         *     轨迹通过快递100免费接口查询（jsonp 格式，无需授权）。
+         */
+        get: operations["JSONAPI"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/dashboard/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Dashboard 聚合统计：总用户数、今日订单数、今日交易额（毫）、
+         *     商品总数、待发货数、已支付订单数。
+         */
+        get: operations["dashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -683,6 +987,81 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the user.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        /** 用户详情（JSON API，供 React SPA Admin 后台使用）。 */
+        get: operations["JSONAPIReactSPAAdmin"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the user.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 编辑用户角色（is_admin / is_finance / is_developer / is_super_admin）。
+         * @description 防呆：禁止修改 ID 为 1 和 2 的超级管理员角色。
+         */
+        patch: operations["isAdminIsFinanceIsDeveloperIsSuperAdmin"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/ban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the user.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 封禁/解封用户（切换 is_active 状态）。
+         * @description 防呆：禁止封禁 ID 为 1 和 2 的超级管理员账号。
+         */
+        patch: operations["IsActive"];
         trace?: never;
     };
     "/api/v1/admin/products": {
@@ -704,6 +1083,44 @@ export interface paths {
          */
         post: operations["JSONAPIReactSPAAdminWebAdminProductService"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/categories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getApiV1AdminCategories"];
+        put?: never;
+        post: operations["postApiV1AdminCategories"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/categories/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the category.
+                 * @example 564
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["putApiV1AdminCategoriesId"];
+        post?: never;
+        delete: operations["deleteApiV1AdminCategoriesId"];
         options?: never;
         head?: never;
         patch?: never;
@@ -778,6 +1195,22 @@ export interface paths {
          *     管理员特权操作，不校验商品归属，直接将状态置为 2（强制下架）。
          */
         post: operations["JSONAPIReactSPAAdmin2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/products/upload-cover": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["postApiV1AdminProductsUploadCover"];
         delete?: never;
         options?: never;
         head?: never;
@@ -924,6 +1357,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/skills/pending": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** API 待审核技能列表（JSON）. */
+        get: operations["aPIJSON"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/skills/{id}/status": {
         parameters: {
             query?: never;
@@ -945,6 +1395,215 @@ export interface paths {
         head?: never;
         /** API 切换技能上下架状态（JSON）. */
         patch: operations["aPIJSON"];
+        trace?: never;
+    };
+    "/api/v1/admin/ledger/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 账户列表（含余额汇总与流水数）. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ledger/accounts/{id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the account.
+                 * @example 564
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** 某账户流水分页. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description The ID of the account.
+                     * @example 564
+                     */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ledger/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 统计概览. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wallets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 钱包列表（联查用户邮箱，按 ID 倒序）. */
+        get: operations["ID"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/wallets/{id}/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the wallet.
+                 * @example 564
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        /** 钱包交易记录列表. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /**
+                     * @description The ID of the wallet.
+                     * @example 564
+                     */
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/api-keys": {
@@ -1004,6 +1663,201 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/system/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 系统健康检查. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/queue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 队列状态（待处理 + 失败任务）. */
+        get: operations["+"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/queue/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 重试失败任务. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @example 6ff8f7f6-1eb3-3525-be4a-3932c805afed */
+                        uuid: string;
+                    };
+                };
+            };
+            responses: never;
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/backups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 备份列表. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 最近日志. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/{fallbackPlaceholder}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example |{+-0p */
+                fallbackPlaceholder: string;
+            };
+            cookie?: never;
+        };
+        get: operations["getApiFallbackPlaceholder"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/distributor/bind": {
         parameters: {
             query?: never;
@@ -1044,8 +1898,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
                         };
                     };
                 };
@@ -1066,7 +1924,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getApiV1AftersaleIndex"];
+        /** 售后申请列表（分页，联查订单信息）. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1084,7 +1968,42 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1AftersaleSave"];
+        /** 创建售后申请. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Must be at least 1.
+                         * @example 16
+                         */
+                        order_id: number;
+                        /**
+                         * @example 3
+                         * @enum {integer}
+                         */
+                        type: 1 | 2 | 3;
+                        /**
+                         * @description Must not be greater than 500 characters.
+                         * @example n
+                         */
+                        reason: string;
+                        /**
+                         * @description Must not be greater than 2000 characters.
+                         * @example Animi quos velit et fugiat.
+                         */
+                        description?: string | null;
+                    };
+                };
+            };
+            responses: never;
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1100,7 +2019,27 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1AftersaleCancel"];
+        /** 取消售后申请. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /**
+                         * @description Must be at least 1.
+                         * @example 16
+                         */
+                        id: number;
+                    };
+                };
+            };
+            responses: never;
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1114,7 +2053,96 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getApiV1GoodsIndex"];
+        /** 商品列表（分页，仅上架商品） */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 0 */
+                            code?: number;
+                            /** @example ok */
+                            msg?: string;
+                            data?: {
+                                /**
+                                 * @example [
+                                 *       {
+                                 *         "id": 5,
+                                 *         "name": "卡通风牛奶绒学生宿舍三件套家用主卧小清新四件套",
+                                 *         "cover": "https://xiaoxia.ren/storage/products/jDSMz8mRhCQ7IpvwfGqqSyzx.jpg",
+                                 *         "price": 70000,
+                                 *         "description": null,
+                                 *         "type": 2,
+                                 *         "nature": "physical",
+                                 *         "sales_count": 0,
+                                 *         "view_count": 0
+                                 *       },
+                                 *       {
+                                 *         "id": 4,
+                                 *         "name": "KEYIOW印花厨师刀已开刃",
+                                 *         "cover": "https://xiaoxia.ren/storage/products/Kntp6krqzR8vbjmzdRuCdth3.png",
+                                 *         "price": 19900,
+                                 *         "description": "立体油墨印花，炫彩PP手柄，好看还好握，防滑易清洗",
+                                 *         "type": 2,
+                                 *         "nature": "physical",
+                                 *         "sales_count": 0,
+                                 *         "view_count": 0
+                                 *       },
+                                 *       {
+                                 *         "id": 3,
+                                 *         "name": "防烫夹",
+                                 *         "cover": "https://xiaoxia.ren/storage/products/OfoyCxbMelluqo5Vh4PPRVvY.png",
+                                 *         "price": 5000,
+                                 *         "description": "三合一防烫夹",
+                                 *         "type": 2,
+                                 *         "nature": "physical",
+                                 *         "sales_count": 0,
+                                 *         "view_count": 0
+                                 *       }
+                                 *     ]
+                                 */
+                                list?: {
+                                    /** @example 5 */
+                                    id?: number;
+                                    /** @example 卡通风牛奶绒学生宿舍三件套家用主卧小清新四件套 */
+                                    name?: string;
+                                    /** @example https://xiaoxia.ren/storage/products/jDSMz8mRhCQ7IpvwfGqqSyzx.jpg */
+                                    cover?: string;
+                                    /** @example 70000 */
+                                    price?: number;
+                                    /** @example null */
+                                    description?: string | null;
+                                    /** @example 2 */
+                                    type?: number;
+                                    /** @example physical */
+                                    nature?: string;
+                                    /** @example 0 */
+                                    sales_count?: number;
+                                    /** @example 0 */
+                                    view_count?: number;
+                                }[];
+                                /** @example 3 */
+                                total?: number;
+                                /** @example 1 */
+                                page?: number;
+                                /** @example 1 */
+                                last_page?: number;
+                            };
+                        };
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1130,7 +2158,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getApiV1GoodsCategory"];
+        /** 商品分类（按 type 字段分组：1=技能，2=普通商品） */
+        get: operations["Type12"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1146,7 +2175,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getApiV1GoodsDetail"];
+        /** 商品详情 */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 422 */
+                            code?: number;
+                            /** @example 商品 ID 无效 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1172,14 +2227,18 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                401: {
+                200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 0 */
+                            code?: number;
+                            /** @example ok */
+                            msg?: string;
+                            /** @example [] */
+                            data?: unknown[];
                         };
                     };
                 };
@@ -1610,7 +2669,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getApiV1FavorIndex"];
+        /** 收藏列表（分页，联查商品信息）. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1626,7 +2711,33 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getApiV1FavorStatus"];
+        /** 检查是否已收藏. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
+                        };
+                    };
+                };
+            };
+        };
         put?: never;
         post?: never;
         delete?: never;
@@ -1644,7 +2755,17 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1FavorSave"];
+        /** 收藏商品. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: never;
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1660,7 +2781,17 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["postApiV1FavorDelete"];
+        /** 取消收藏. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: never;
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1690,8 +2821,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
                         };
                     };
                 };
@@ -1947,8 +3082,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
                         };
                     };
                 };
@@ -1985,8 +3124,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
                         };
                     };
                 };
@@ -2023,8 +3166,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
                         };
                     };
                 };
@@ -2078,8 +3225,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
                         };
                     };
                 };
@@ -2189,6 +3340,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/buy/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 购物车/单品下单入口（前端 buy/add） */
+        post: operations["Buyadd"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/buy/index": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 结算预览（前端 buy/index） */
+        post: operations["Buyindex"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** 发起支付（前端 pay/submit） */
+        post: operations["Paysubmit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pay/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 查询支付状态（前端 pay/query） */
+        get: operations["Payquery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/order/index": {
         parameters: {
             query?: never;
@@ -2288,8 +3507,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
                         };
                     };
                 };
@@ -2338,8 +3561,12 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 401 */
+                            code?: number;
+                            /** @example 未提供有效的认证信息 */
+                            msg?: string;
+                            /** @example null */
+                            data?: string | null;
                         };
                     };
                 };
@@ -2370,14 +3597,26 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                401: {
+                200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": {
-                            /** @example Unauthenticated. */
-                            message?: string;
+                            /** @example 0 */
+                            code?: number;
+                            /** @example ok */
+                            msg?: string;
+                            data?: {
+                                /** @example [] */
+                                list?: unknown[];
+                                /** @example 0 */
+                                total?: number;
+                                /** @example 1 */
+                                current_page?: number;
+                                /** @example 1 */
+                                last_page?: number;
+                            };
                         };
                     };
                 };
@@ -2716,6 +3955,23 @@ export interface operations {
         };
         responses: never;
     };
+    postApiV1AuthWechatMiniLogin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @example architecto */
+                    code: string;
+                };
+            };
+        };
+        responses: never;
+    };
     Token: {
         parameters: {
             query?: never;
@@ -2728,20 +3984,24 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            404: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": {
-                        /** @example The route api/v1/auth/callback/github|weixin could not be found. */
-                        message?: string;
+                        /** @example 0 */
+                        code?: number;
+                        /** @example mock data */
+                        msg?: string;
+                        /** @example [] */
+                        data?: unknown[];
                     };
                 };
             };
         };
     };
-    AuthCodeUserId: {
+    AuthCodeUserIdToken: {
         parameters: {
             query?: never;
             header?: never;
@@ -2758,7 +4018,7 @@ export interface operations {
                     "application/json": {
                         /** @example 1 */
                         code?: number;
-                        /** @example 授权码缺失 */
+                        /** @example 授权状态校验失败，请重新登录 */
                         message?: string;
                     };
                 };
@@ -2790,8 +4050,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -2820,239 +4084,74 @@ export interface operations {
                             /**
                              * @example [
                              *       {
-                             *         "id": 88,
-                             *         "user_id": 1,
+                             *         "id": 5,
+                             *         "user_id": 2,
                              *         "type": 2,
+                             *         "category_id": 0,
                              *         "nature": "physical",
                              *         "quota": 0,
                              *         "skill_id": null,
-                             *         "name": "竹纤维毛巾套装",
-                             *         "slug": "-KsKIpn",
-                             *         "description": "竹纤维毛巾套装 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 3900,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 87,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "玻璃密封茶仓",
-                             *         "slug": "-9aZswi",
-                             *         "description": "玻璃密封茶仓 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 5600,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 86,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "天然椰棕地垫",
-                             *         "slug": "-6Gv22v",
-                             *         "description": "天然椰棕地垫 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 18900,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 85,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "手作皮革笔记本",
-                             *         "slug": "-Fj36b4",
-                             *         "description": "手作皮革笔记本 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 7800,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 84,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "黄铜烛台",
-                             *         "slug": "-gX3VtX",
-                             *         "description": "黄铜烛台 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 15600,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 83,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "亚麻棉麻桌布",
-                             *         "slug": "-RsU1jR",
-                             *         "description": "亚麻棉麻桌布 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 9900,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 82,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "陶瓷釉下彩碗",
-                             *         "slug": "-KFNQbC",
-                             *         "description": "陶瓷釉下彩碗 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 4500,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 81,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "手工编织收纳篮",
-                             *         "slug": "-v7dKDq",
-                             *         "description": "手工编织收纳篮 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 6800,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 80,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "原木香薰扩香",
-                             *         "slug": "-5GA9vy",
-                             *         "description": "原木香薰扩香 —— 精选好物，品质之选。",
-                             *         "cover": null,
-                             *         "price": 8900,
-                             *         "status": 1,
-                             *         "audit_note": null,
-                             *         "sales_count": 0,
-                             *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-10T11:21:19.000000Z",
-                             *         "deleted_at": null,
-                             *         "provider": {
-                             *           "id": 1,
-                             *           "name": "超级管理员"
-                             *         }
-                             *       },
-                             *       {
-                             *         "id": 79,
-                             *         "user_id": 1,
-                             *         "type": 2,
-                             *         "nature": "physical",
-                             *         "quota": 0,
-                             *         "skill_id": null,
-                             *         "name": "测试",
-                             *         "slug": "-gI9Kpt",
+                             *         "name": "卡通风牛奶绒学生宿舍三件套家用主卧小清新四件套",
+                             *         "slug": "-6b1ce1070640d",
                              *         "description": null,
-                             *         "cover": null,
-                             *         "price": 12900,
+                             *         "cover": "https://xiaoxia.ren/storage/products/jDSMz8mRhCQ7IpvwfGqqSyzx.jpg",
+                             *         "price": 70000,
                              *         "status": 1,
                              *         "audit_note": null,
                              *         "sales_count": 0,
                              *         "view_count": 0,
-                             *         "created_at": "2026-11-10T11:21:19.000000Z",
-                             *         "updated_at": "2026-11-15T02:00:10.000000Z",
+                             *         "created_at": "2026-12-12T05:52:07.000000Z",
+                             *         "updated_at": "2026-12-12T05:52:07.000000Z",
+                             *         "deleted_at": null,
+                             *         "provider": {
+                             *           "id": 2,
+                             *           "name": "小夏团队"
+                             *         }
+                             *       },
+                             *       {
+                             *         "id": 4,
+                             *         "user_id": 2,
+                             *         "type": 2,
+                             *         "category_id": 0,
+                             *         "nature": "physical",
+                             *         "quota": 0,
+                             *         "skill_id": null,
+                             *         "name": "KEYIOW印花厨师刀已开刃",
+                             *         "slug": "keyiow-6b1a0178dc925",
+                             *         "description": "立体油墨印花，炫彩PP手柄，好看还好握，防滑易清洗",
+                             *         "cover": "https://xiaoxia.ren/storage/products/Kntp6krqzR8vbjmzdRuCdth3.png",
+                             *         "price": 19900,
+                             *         "status": 1,
+                             *         "audit_note": null,
+                             *         "sales_count": 0,
+                             *         "view_count": 0,
+                             *         "created_at": "2026-12-10T01:33:44.000000Z",
+                             *         "updated_at": "2026-12-10T01:33:44.000000Z",
+                             *         "deleted_at": null,
+                             *         "provider": {
+                             *           "id": 2,
+                             *           "name": "小夏团队"
+                             *         }
+                             *       },
+                             *       {
+                             *         "id": 3,
+                             *         "user_id": 1,
+                             *         "type": 2,
+                             *         "category_id": 0,
+                             *         "nature": "physical",
+                             *         "quota": 0,
+                             *         "skill_id": null,
+                             *         "name": "防烫夹",
+                             *         "slug": "test-physical-6b16b9c4a2970",
+                             *         "description": "三合一防烫夹",
+                             *         "cover": "https://xiaoxia.ren/storage/products/OfoyCxbMelluqo5Vh4PPRVvY.png",
+                             *         "price": 5000,
+                             *         "status": 1,
+                             *         "audit_note": null,
+                             *         "sales_count": 0,
+                             *         "view_count": 0,
+                             *         "created_at": "2026-12-07T13:51:00.000000Z",
+                             *         "updated_at": "2026-12-09T01:09:34.000000Z",
                              *         "deleted_at": null,
                              *         "provider": {
                              *           "id": 1,
@@ -3062,27 +4161,29 @@ export interface operations {
                              *     ]
                              */
                             data?: {
-                                /** @example 88 */
+                                /** @example 5 */
                                 id?: number;
-                                /** @example 1 */
+                                /** @example 2 */
                                 user_id?: number;
                                 /** @example 2 */
                                 type?: number;
+                                /** @example 0 */
+                                category_id?: number;
                                 /** @example physical */
                                 nature?: string;
                                 /** @example 0 */
                                 quota?: number;
                                 /** @example null */
                                 skill_id?: string | null;
-                                /** @example 竹纤维毛巾套装 */
+                                /** @example 卡通风牛奶绒学生宿舍三件套家用主卧小清新四件套 */
                                 name?: string;
-                                /** @example -KsKIpn */
+                                /** @example -6b1ce1070640d */
                                 slug?: string;
-                                /** @example 竹纤维毛巾套装 —— 精选好物，品质之选。 */
-                                description?: string;
                                 /** @example null */
-                                cover?: string | null;
-                                /** @example 3900 */
+                                description?: string | null;
+                                /** @example https://xiaoxia.ren/storage/products/jDSMz8mRhCQ7IpvwfGqqSyzx.jpg */
+                                cover?: string;
+                                /** @example 70000 */
                                 price?: number;
                                 /** @example 1 */
                                 status?: number;
@@ -3092,16 +4193,16 @@ export interface operations {
                                 sales_count?: number;
                                 /** @example 0 */
                                 view_count?: number;
-                                /** @example 2026-11-10T11:21:19.000000Z */
+                                /** @example 2026-12-12T05:52:07.000000Z */
                                 created_at?: string;
-                                /** @example 2026-11-10T11:21:19.000000Z */
+                                /** @example 2026-12-12T05:52:07.000000Z */
                                 updated_at?: string;
                                 /** @example null */
                                 deleted_at?: string | null;
                                 provider?: {
-                                    /** @example 1 */
+                                    /** @example 2 */
                                     id?: number;
-                                    /** @example 超级管理员 */
+                                    /** @example 小夏团队 */
                                     name?: string;
                                 };
                             }[];
@@ -3153,9 +4254,9 @@ export interface operations {
                             per_page?: number;
                             /** @example null */
                             prev_page_url?: string | null;
-                            /** @example 10 */
+                            /** @example 3 */
                             to?: number;
-                            /** @example 10 */
+                            /** @example 3 */
                             total?: number;
                         };
                     };
@@ -3208,8 +4309,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3292,8 +4397,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3314,8 +4423,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3364,8 +4477,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    postApiV1PaymentNotifyWechat: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
+    };
+    postApiV1PaymentNotifyAlipay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
+    };
+    getApiV1ProductsCategoriesTree: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 0 */
+                        code?: number;
+                        /** @example ok */
+                        msg?: string;
+                        /** @example [] */
+                        data?: unknown[];
                     };
                 };
             };
@@ -3407,37 +4570,99 @@ export interface operations {
         requestBody?: never;
         responses: never;
     };
-    postApiV1BuyIndex: {
+    60: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Must be a valid email address. Must not be greater than 255 characters.
+                     * @example gbailey@example.net
+                     */
+                    email: string;
+                };
+            };
+        };
         responses: never;
     };
-    postApiV1BuyAdd: {
+    namePhoneAvatar: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Must not be greater than 50 characters.
+                     * @example b
+                     */
+                    name?: string;
+                    /**
+                     * @description Must not be greater than 20 characters.
+                     * @example ngzmiyvdljnikhwa
+                     */
+                    phone?: string | null;
+                    /**
+                     * @description Must not be greater than 500 characters.
+                     * @example y
+                     */
+                    avatar?: string | null;
+                    /**
+                     * @example 2
+                     * @enum {integer}
+                     */
+                    sex?: 0 | 1 | 2;
+                    /**
+                     * @description Must be a valid date.
+                     * @example 2026-12-17T03:48:51
+                     */
+                    birthday?: string | null;
+                };
+            };
+        };
         responses: never;
     };
-    postApiV1PaySubmit: {
+    postApiV1OrdersIdDeliver: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example architecto
+                 */
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: never;
     };
-    getApiV1PayQuery: {
+    postApiV1OrdersIdConfirm: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example architecto
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
+    };
+    aPIJSONkeywordorderNouserKeywordidphoneemailstatusnaturedateFromdateTo: {
         parameters: {
             query?: never;
             header?: never;
@@ -3452,14 +4677,18 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
         };
     };
-    getApiV1UserProfile: {
+    streamDownloadCSVorderNoAmountStatusNatureTrackingNoProductNameUserNameUserEmailCreatedAt: {
         parameters: {
             query?: never;
             header?: never;
@@ -3474,70 +4703,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
         };
     };
-    postApiV1UserUpdate: {
+    JSONAPIReactSPAAdmin: {
         parameters: {
             query?: never;
             header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: never;
-    };
-    postApiV1UserPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: never;
-    };
-    getApiV1UserIntegral: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
-                    };
-                };
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example 564
+                 */
+                id: string;
             };
-        };
-    };
-    postApiV1UserResetPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: never;
-    };
-    aPIJSON: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -3548,8 +4735,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3576,10 +4767,73 @@ export interface operations {
                      * @example b
                      */
                     tracking_no: string;
+                    /**
+                     * @description Must not be greater than 32 characters.
+                     * @example n
+                     */
+                    express_company: string;
                 };
             };
         };
         responses: never;
+    };
+    JSONAPI: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the order.
+                 * @example 564
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    dashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
     };
     aPIJSON: {
         parameters: {
@@ -3596,12 +4850,93 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
         };
+    };
+    JSONAPIReactSPAAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the user.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    isAdminIsFinanceIsDeveloperIsSuperAdmin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the user.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @example true */
+                    is_admin?: boolean;
+                    /** @example false */
+                    is_finance?: boolean;
+                    /** @example false */
+                    is_developer?: boolean;
+                    /** @example true */
+                    is_super_admin?: boolean;
+                };
+            };
+        };
+        responses: never;
+    };
+    IsActive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the user.
+                 * @example 1
+                 */
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
     };
     JSONAPIReactSPAAdminStatusTypeName: {
         parameters: {
@@ -3618,8 +4953,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3682,6 +5021,125 @@ export interface operations {
         };
         responses: never;
     };
+    getApiV1AdminCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    postApiV1AdminCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Must not be greater than 50 characters.
+                     * @example b
+                     */
+                    name: string;
+                    /**
+                     * @description Must not be greater than 50 characters.
+                     * @example n
+                     */
+                    slug: string;
+                    /**
+                     * @description Must be at least 0.
+                     * @example 84
+                     */
+                    parent_id?: number;
+                    /** @example 16 */
+                    sort?: number;
+                    /**
+                     * @example 0
+                     * @enum {integer}
+                     */
+                    status?: 0 | 1;
+                };
+            };
+        };
+        responses: never;
+    };
+    putApiV1AdminCategoriesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the category.
+                 * @example 564
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /**
+                     * @description Must not be greater than 50 characters.
+                     * @example b
+                     */
+                    name?: string;
+                    /** @example null */
+                    slug?: string;
+                    /**
+                     * @description Must be at least 0.
+                     * @example 39
+                     */
+                    parent_id?: number;
+                    /** @example 16 */
+                    sort?: number;
+                    /**
+                     * @example 0
+                     * @enum {integer}
+                     */
+                    status?: 0 | 1;
+                };
+            };
+        };
+        responses: never;
+    };
+    deleteApiV1AdminCategoriesId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /**
+                 * @description The ID of the category.
+                 * @example 564
+                 */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
+    };
     JSONAPIReactSPAAdminWebAdminProductService: {
         parameters: {
             query?: never;
@@ -3711,7 +5169,7 @@ export interface operations {
                      */
                     price: number;
                     /**
-                     * @example 1
+                     * @example 2
                      * @enum {integer}
                      */
                     type: 1 | 2;
@@ -3721,7 +5179,7 @@ export interface operations {
                      */
                     cover?: string | null;
                     /**
-                     * @example physical
+                     * @example virtual
                      * @enum {string|null}
                      */
                     nature?: "physical" | "virtual" | null;
@@ -3772,6 +5230,26 @@ export interface operations {
         requestBody?: never;
         responses: never;
     };
+    postApiV1AdminProductsUploadCover: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /**
+                     * Format: binary
+                     * @description Must be a file. Must not be greater than 5120 kilobytes.
+                     */
+                    file: string;
+                };
+            };
+        };
+        responses: never;
+    };
     JSONAPIReactSPAAdmin: {
         parameters: {
             query?: never;
@@ -3787,8 +5265,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3809,8 +5291,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3873,8 +5359,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3906,7 +5396,7 @@ export interface operations {
                      * @example i
                      */
                     api_key?: string | null;
-                    /** @example false */
+                    /** @example true */
                     enabled?: boolean | null;
                 };
             };
@@ -3928,8 +5418,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    aPIJSON: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -3951,6 +5471,32 @@ export interface operations {
         requestBody?: never;
         responses: never;
     };
+    ID: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
     "aPIKeyJSONkeyKeyPrefix+": {
         parameters: {
             query?: never;
@@ -3966,8 +5512,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -4004,8 +5554,67 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    "+": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
+    getApiFallbackPlaceholder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @example |{+-0p */
+                fallbackPlaceholder: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 0 */
+                        code?: number;
+                        /** @example mock data */
+                        msg?: string;
+                        /** @example [] */
+                        data?: unknown[];
                     };
                 };
             };
@@ -4031,49 +5640,7 @@ export interface operations {
         };
         responses: never;
     };
-    getApiV1AftersaleIndex: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
-                    };
-                };
-            };
-        };
-    };
-    postApiV1AftersaleSave: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: never;
-    };
-    postApiV1AftersaleCancel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: never;
-    };
-    getApiV1GoodsIndex: {
+    Type12: {
         parameters: {
             query?: never;
             header?: never;
@@ -4092,132 +5659,28 @@ export interface operations {
                         code?: number;
                         /** @example ok */
                         msg?: string;
+                        /**
+                         * @example [
+                         *       {
+                         *         "id": 1,
+                         *         "name": "技能服务"
+                         *       },
+                         *       {
+                         *         "id": 2,
+                         *         "name": "普通商品"
+                         *       }
+                         *     ]
+                         */
                         data?: {
-                            /** @example [] */
-                            list?: unknown[];
-                            /** @example 0 */
-                            total?: number;
-                        };
+                            /** @example 1 */
+                            id?: number;
+                            /** @example 技能服务 */
+                            name?: string;
+                        }[];
                     };
                 };
             };
         };
-    };
-    getApiV1GoodsCategory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example 0 */
-                        code?: number;
-                        /** @example ok */
-                        msg?: string;
-                        /** @example [] */
-                        data?: unknown[];
-                    };
-                };
-            };
-        };
-    };
-    getApiV1GoodsDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example 0 */
-                        code?: number;
-                        /** @example ok */
-                        msg?: string;
-                        /** @example null */
-                        data?: string | null;
-                    };
-                };
-            };
-        };
-    };
-    getApiV1FavorIndex: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
-                    };
-                };
-            };
-        };
-    };
-    getApiV1FavorStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
-                    };
-                };
-            };
-        };
-    };
-    postApiV1FavorSave: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: never;
-    };
-    postApiV1FavorDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: never;
     };
     IdId: {
         parameters: {
@@ -4261,7 +5724,7 @@ export interface operations {
                      * @example y
                      */
                     detail: string;
-                    /** @example true */
+                    /** @example false */
                     is_default?: boolean | null;
                 };
             };
@@ -4285,6 +5748,62 @@ export interface operations {
         };
         responses: never;
     };
+    Buyadd: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
+    };
+    Buyindex: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
+    };
+    Paysubmit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: never;
+    };
+    Payquery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
+                    };
+                };
+            };
+        };
+    };
     getApiV1OrderIndex: {
         parameters: {
             query?: never;
@@ -4300,8 +5819,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -4332,8 +5855,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };
@@ -4394,8 +5921,12 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        /** @example Unauthenticated. */
-                        message?: string;
+                        /** @example 401 */
+                        code?: number;
+                        /** @example 未提供有效的认证信息 */
+                        msg?: string;
+                        /** @example null */
+                        data?: string | null;
                     };
                 };
             };

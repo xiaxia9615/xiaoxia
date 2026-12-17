@@ -38,4 +38,7 @@ fi
 echo "== 8. 前后端路由对齐 ==" | tee "$R/08-route-contract.log"
 bash scripts/check-route-contract.sh >>"$R/08-route-contract.log" 2>&1 || true
 
+echo "== 9. schema.d.ts 路径对齐 ==" | tee "$R/09-schema-paths.log"
+bash scripts/check-schema-paths.sh >>"$R/09-schema-paths.log" 2>&1 || true
+
 echo "报告目录：$R"
