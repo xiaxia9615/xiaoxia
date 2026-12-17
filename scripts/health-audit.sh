@@ -41,4 +41,7 @@ bash scripts/check-route-contract.sh >>"$R/08-route-contract.log" 2>&1 || true
 echo "== 9. schema.d.ts 路径对齐 ==" | tee "$R/09-schema-paths.log"
 bash scripts/check-schema-paths.sh >>"$R/09-schema-paths.log" 2>&1 || true
 
+echo "== 10. schema.d.ts 字段级漂移 ==" | tee "$R/10-schema-drift.log"
+bash scripts/check-schema-drift.sh >>"$R/10-schema-drift.log" 2>&1 || true
+
 echo "报告目录：$R"
