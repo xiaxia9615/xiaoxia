@@ -102,13 +102,13 @@ export async function fetchProducts(
 }
 
 /** 商品详情。slug 不发请求；404 返回 undefined；其它错误抛出。 */
-export async function fetchProduct(id: string): Promise<Product | undefined> {
-  if (!/^\d+$/.test(id)) return undefined;
+export async function fetchProduct(id: string): Promise<Product | null> {
+  if (!/^\d+$/.test(id)) return null;
   try {
     const data = await request<GoodsDto>("/goods/detail", { params: { id } });
     return toProduct(data);
   } catch (err) {
-    if (err instanceof ApiError && err.kind === "not_found") return undefined;
+    if (err instanceof ApiError && err.kind === "not_found") return null;
     reportFallback("商品详情", err);
     throw err;
   }
