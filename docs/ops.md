@@ -26,6 +26,11 @@
 | /admin/system/health | 系统健康（DB / Cache / Nginx / FPM / Worker） | ✅ |
 | /admin/system/backups | 数据库备份列表（只读） | ✅ |
 | /admin/system/logs | 应用日志（tail-100，HTML 转义） | ✅ |
+| /admin/api-calls | API 调用记录（列表 + 筛选） | ✅ |
+| /admin/categories | 商品分类管理 | ✅ |
+| /admin/pay-self-check | 支付通道自检 | ✅ |
+| /admin/queue-monitor | 队列监控（worker / job 状态） | ✅ |
+| /admin/skill-reviews | 技能审核记录（已审通过/拒绝） | ✅ |
 
 ### 管理后台已知边界
 - 日志页不提供下载（防敏感信息）
