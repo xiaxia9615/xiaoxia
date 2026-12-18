@@ -21,7 +21,7 @@ const zh = {
     featured: "本周精选",
     aiTitle: "AI 导购助手",
     aiDesc: "不知道选什么？让 AI 帮你想",
-    lifeTitle: "小夏生活志",
+    lifeTitle: "嗣夏生活志",
     lifeDesc: "关于生活、器物与美的分享",
     viewAll: "查看全部",
   },

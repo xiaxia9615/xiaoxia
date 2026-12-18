@@ -37,7 +37,7 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
           <span className="grid size-12 place-items-center rounded-lg bg-clay text-clay-foreground shadow-glow">
             <Sparkles className="size-6" />
           </span>
-          <h1 className="mt-4 font-display text-2xl font-bold text-ink">小夏生活</h1>
+          <h1 className="mt-4 font-display text-2xl font-bold text-ink">嗣夏</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             登录后可继续使用 AI 导购、购物车与下单功能
           </p>

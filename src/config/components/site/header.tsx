@@ -37,7 +37,7 @@ export function Header() {
             <Sparkles className="size-4.5" />
           </span>
           <span className="font-display text-lg font-bold tracking-tight text-ink">
-            小夏生活
+            嗣夏
           </span>
         </Link>
 

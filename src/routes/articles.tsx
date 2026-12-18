@@ -30,7 +30,7 @@ function Articles() {
             内容
           </p>
           <h1 className="font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            小夏生活志
+            嗣夏生活志
           </h1>
           <p className="mt-2 max-w-xl text-muted-foreground">
             生活方式、好物灵感与品牌故事，陪你发现更温暖的家。
