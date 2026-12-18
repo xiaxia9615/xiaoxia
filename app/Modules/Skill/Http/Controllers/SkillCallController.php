@@ -16,6 +16,10 @@ final class SkillCallController
 
     public function __invoke(Request $request, int $id): JsonResponse
     {
+        if (! config('trading.enabled')) {
+            return response()->json(['code' => 403, 'message' => '技能计费功能暂未开放'], 403);
+        }
+
         $input = $request->input('input', []);
         if (is_string($input)) {
             $input = ['text' => $input];

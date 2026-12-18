@@ -38,5 +38,6 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="PAYMENT_GATEWAY" value="mock"/>
         <env name="ALLOW_MOCK_PAYMENT" value="true"/>
+        <env name="TRADING_ENABLED" value="true"/>
     </php>
 </phpunit>

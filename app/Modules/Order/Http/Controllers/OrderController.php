@@ -188,6 +188,10 @@ final class OrderController
      */
     public function paySubmit(Request $request): JsonResponse
     {
+        if (! config('trading.enabled')) {
+            return response()->json(['code' => 403, 'msg' => '支付功能暂未开放', 'data' => null], 403);
+        }
+
         $orderId = (int) ($request->input('orderId') ?: $request->input('order_id') ?: 0);
         if ($orderId <= 0) {
             return response()->json(['code' => 400, 'msg' => '订单 ID 无效', 'data' => null], 400);
