@@ -30,6 +30,10 @@ final class OrderController
      */
     public function store(Request $request): JsonResponse
     {
+        if (! config('trading.enabled')) {
+            return response()->json(['code' => 403, 'msg' => '下单功能暂未开放', 'data' => null], 403);
+        }
+
         $data = $request->validate([
             'product_id' => 'required|integer|min:1',
         ]);
@@ -52,6 +56,10 @@ final class OrderController
      */
     public function pay(Request $request, int $id): JsonResponse
     {
+        if (! config('trading.enabled')) {
+            return response()->json(['code' => 403, 'msg' => '支付功能暂未开放', 'data' => null], 403);
+        }
+
         try {
             $result = $this->service->payOrder($id, (int) $request->user()->id);
         } catch (RuntimeException $e) {
@@ -92,6 +100,10 @@ final class OrderController
      */
     public function buyAdd(Request $request): JsonResponse
     {
+        if (! config('trading.enabled')) {
+            return response()->json(['code' => 403, 'msg' => '下单功能暂未开放', 'data' => null], 403);
+        }
+
         $productId = (int) $request->input('product_id');
         $quantity = (int) $request->input('stock', 1);
         if ($productId <= 0) {
