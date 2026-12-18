@@ -68,6 +68,10 @@ final class WalletController
      */
     public function freeze(Request $request): JsonResponse
     {
+        if (! config('trading.enabled')) {
+            return response()->json(['code' => 403, 'msg' => '充值功能暂未开放', 'data' => null], 403);
+        }
+
         $data = $request->validate([
             'amount' => 'required|integer|min:1',
         ]);
@@ -108,6 +112,10 @@ final class WalletController
      */
     public function deposit(Request $request): JsonResponse
     {
+        if (! config('trading.enabled')) {
+            return response()->json(['code' => 403, 'msg' => '充值功能暂未开放', 'data' => null], 403);
+        }
+
         $data = $request->validate([
             'amount' => 'required|integer|min:1',
         ]);
