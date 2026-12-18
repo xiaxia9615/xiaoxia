@@ -5,6 +5,29 @@
 
 ---
 
+## 2026-12-18
+
+### Changed
+- **交易功能关闭（合规降级）**：仅 ICP 备案（苏ICP备2024132572号），无经营性 ICP/EDI 许可证，在线收费存在合规风险
+  - 新增 `config/trading.php`（`TRADING_ENABLED` 开关，默认 false）
+  - `OrderController::paySubmit` / `buyAdd` / `store` / `pay` 加守卫 → 403
+  - `WalletController::deposit` / `freeze` 加守卫 → 403
+  - `SkillCallController` / `SkillGatewayController` 加守卫 → 403
+  - 前端商品详情「立即购买」「加入购物车」按钮禁用
+  - 保留：商品/技能/文章展示、注册登录、个人中心、收藏、地址
+- **首页改为时钟 + 快捷入口**：去掉玄学包装（阴阳八卦/阵法推演），改为直白的项目介绍
+- **品牌名统一**：小夏生活 → 嗣夏（header / footer / login / i18n / articles）
+- **联系客服**：footer 改为企业微信客服链接（`work.weixin.qq.com/kfid/...`）
+
+### Fixed
+- **schema.d.ts 与后端对齐**：补 29 个未同步接口；新增路径漂移检查（`check-schema-paths.sh` / `check-schema-drift.sh`）
+- **前端测试基础设施**：新增 `src/test/setup.ts`（jest-dom + cleanup + jsdom 兜底）；`vitest.config.ts` 加 setupFiles
+- **`fetchProduct` 返回 null**：修复 TanStack Query v5 拒绝 `undefined` 导致 404 被误报为「网络异常」
+
+### Test
+- 后端测试 268 → **271 passed**（含 `TradingDisabledTest` 守卫验证）
+- 前端测试 32 → **48 passed**（补 `use-place-order` / `use-product-detail`）
+
 ## 2026-12-13
 
 ### Changed
