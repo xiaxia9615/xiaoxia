@@ -15,7 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { API_BASE } from "@/lib/api";
 import { ResetPasswordDialog } from "../reset-password-dialog";
 import { useAuthForms } from "../use-auth-forms";
-import { AlipayIcon, GithubIcon, WeixinIcon } from "./login-icons";
+import { AlipayIcon, WeixinIcon } from "./login-icons";
 import { PhoneLoginForm } from "./phone-login-form";
 /** 登录 / 注册页：支持手机号快捷登录、邮箱密码登录/注册、第三方 OAuth。 */
 export function LoginPage({ redirect }: { redirect: string | undefined }) {
@@ -180,14 +180,6 @@ export function LoginPage({ redirect }: { redirect: string | undefined }) {
           <div className="mt-6 border-t pt-6">
             <p className="mb-3 text-center text-xs text-muted-foreground">第三方登录</p>
             <div className="flex justify-center gap-4">
-              <button
-                type="button"
-                onClick={() => { window.location.href = `${API_BASE}/v1/auth/redirect/github`; }}
-                className="grid size-10 place-items-center rounded-full border border-border/70 bg-card text-zinc-400 transition-colors hover:border-zinc-900 hover:bg-zinc-900 hover:text-white"
-                aria-label="GitHub 登录"
-              >
-                <GithubIcon />
-              </button>
               <button
                 type="button"
                 onClick={() => { window.location.href = `${API_BASE}/v1/auth/redirect/weixin`; }}
