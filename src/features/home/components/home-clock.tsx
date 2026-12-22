@@ -77,7 +77,15 @@ export function HomeClock() {
         </dl>
 
         <p className="mt-10 font-mono text-xs tracking-widest text-[var(--zhen-ink-dim)]">
-          XIAOXIA · LARAVEL 13 + REACT 19 · 独立开发
+          XIAOXIA · LARAVEL 13 + REACT 19 ·{' '}
+          <a
+            href="https://gitee.com/yang-satan-satan/xiaoxia"
+            target="_blank"
+            rel="noreferrer"
+            className="underline hover:text-[var(--zhen-gold)]"
+          >
+            查看源码
+          </a>
         </p>
       </div>
     </section>
