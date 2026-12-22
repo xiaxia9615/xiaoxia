@@ -10,6 +10,7 @@ export default tseslint.config([
     'dist',
     'public/build',
     'vendor',
+    'public/vendor',
     'storage',
     'bootstrap/cache',
     'coverage',

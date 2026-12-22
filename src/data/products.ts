@@ -153,8 +153,9 @@ export function getProduct(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id === id);
 }
 
-export function formatPrice(_value: number): string {
+export function formatPrice(value: number): string {
   // 合规降级：暂不展示价格。恢复时改回 `¥${(value / 1000).toFixed(2)}`
+  void value;
   return "——";
 }
 /**
