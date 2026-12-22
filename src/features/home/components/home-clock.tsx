@@ -3,10 +3,10 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 
 const ENTRIES = [
-  { to: "/products", label: "商品", desc: "浏览与下单" },
-  { to: "/skills", label: "技能", desc: "AI 能力市场" },
-  { to: "/assistant", label: "AI 导购", desc: "按预算挑商品" },
-  { to: "/orders", label: "我的订单", desc: "查看与售后" },
+  { to: "/products", label: "商品", desc: "浏览目录" },
+  { to: "/skills", label: "技能", desc: "AI 能力介绍" },
+  { to: "/assistant", label: "AI 导购", desc: "按预算咨询" },
+  { to: "/articles", label: "文章", desc: "记录与笔记" },
 ] as const;
 
 const STATS = [

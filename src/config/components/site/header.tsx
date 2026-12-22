@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Bell, Boxes, Coins, Globe, Heart, History, KeyRound, LogOut, MapPin, Menu, Network, Receipt, RotateCcw, ShoppingBag, Sparkles, User, UserRound, Wallet, X } from "lucide-react";
+import { Bell, Boxes, Globe, Heart, History, LogOut, MapPin, Menu, Sparkles, User, UserRound, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LANGUAGES, setLanguage } from "@/i18n";
 import { useAuth } from "@/features/account/auth-provider";
-import { useCartState } from "@/features/cart/cart-provider";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -20,7 +19,6 @@ import { cn } from "@/lib/utils";
 export function Header() {
   const [open, setOpen] = useState(false);
   const { t } = useTranslation();
-  const { totalQty } = useCartState();
   const { user, logout } = useAuth();
   const navLinks = [
     { to: "/", label: t("nav.home") },
@@ -69,17 +67,6 @@ export function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button asChild variant="ghost" className="relative px-3">
-            <Link to="/cart" aria-label="购物车">
-              <ShoppingBag className="size-5" />
-              {totalQty > 0 && (
-                <span className="absolute -right-1 -top-1 grid min-w-5 place-items-center rounded-full bg-clay px-1 text-xs font-semibold text-clay-foreground">
-                  {totalQty > 99 ? "99+" : totalQty}
-                </span>
-              )}
-            </Link>
-          </Button>
-
           {user ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -107,33 +94,9 @@ export function Header() {
                 </div>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link to="/orders">
-                    <Receipt className="size-4" />
-                    我的订单
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
                   <Link to="/messages">
                     <Bell className="size-4" />
                     消息中心
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/integral">
-                    <Coins className="size-4" />
-                    我的积分
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/wallet">
-                    <Wallet className="size-4" />
-                    我的钱包
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/aftersales">
-                    <RotateCcw className="size-4" />
-                    售后服务
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -159,20 +122,6 @@ export function Header() {
                     <Boxes className="size-4" />
                     技能市场
                   </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/api-keys">
-                    <KeyRound className="size-4" />
-                    API Key
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link to="/distributor">
-                    <Network className="size-4" />
-                    我的达人
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link to="/profile">

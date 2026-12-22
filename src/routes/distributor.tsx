@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { requireAuth } from "@/lib/auth/guard";
-import { DistributorPage } from "@/features/distributor/distributor-page";
+import { TradingClosed } from "@/components/system/trading-closed";
 
 export const Route = createFileRoute("/distributor")({
-  beforeLoad: requireAuth,
-  component: DistributorPage,
+  component: TradingClosed,
 });
