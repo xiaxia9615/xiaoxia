@@ -9,7 +9,7 @@
 [![Laravel](https://img.shields.io/badge/Laravel-13.46-ff2d20?style=flat-square)](https://laravel.com/)
 [![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square)](https://react.dev/)
 [![Tests](https://img.shields.io/badge/tests-229%20passed-brightgreen?style=flat-square)](#质量保障)
-[![License](https://img.shields.io/badge/license-Proprietary-red?style=flat-square)](./LICENSE)
+[![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square)](./LICENSE)
 
 **在线访问：** https://xiaoxia.ren
 
@@ -249,7 +249,11 @@ scripts/           工具脚本
 
 ## 许可证
 
-**Proprietary（私有商业项目）**，保留所有权利。详见 [LICENSE](./LICENSE)。
+本项目基于 [AGPL-3.0-or-later](./LICENSE) 开源。
+
+你可以自由使用、修改、分发本软件；如果你通过网络向他人提供服务（SaaS），必须开源你的修改。
+
+商业授权（如不希望遵守 AGPL）请联系项目所有者。
 
 ---
 
