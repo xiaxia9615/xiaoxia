@@ -188,6 +188,11 @@ npm run typecheck       # tsc --noEmit
 npm run lint            # ESLint
 npm run test:coverage   # Vitest
 npm run verify          # typecheck + arch:check
+
+```
+### 文档自检
+```bash
+./scripts/doc-sync-check.sh   # 核对 progress/README 的测试数、模块数、路由数是否与实际一致
 ```
 
 ---
