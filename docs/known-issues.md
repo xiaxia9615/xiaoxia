@@ -185,9 +185,9 @@
 
 | 项 | 内容 |
 |---|---|
-| 现象 | 27 个路由仅 5 个测试文件 / 23 个用例，覆盖集中在 `lib` 与 `features/account`，路由层几乎无组件测试 |
+| 现象 | 27 个路由仅 7 个测试文件 / 48 个用例，覆盖集中在 `lib`、`features/account`、`catalog`、`checkout` 的 hook 层，路由层几乎无组件测试 |
 | 影响 | 页面级改动无回归防线 |
-| 证据 | 本次实测 `find src -name '*.test.ts*'` 计数 5；`vitest run` 23 passed |
+| 证据 | 本次实测 `find src -name '*.test.ts*'` 计数 7；`vitest run` 48 passed |
 | 状态 | `待处理` |
 | 建议 | 优先覆盖商品详情、购物车、结算三条主链路 |
 
