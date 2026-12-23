@@ -77,19 +77,6 @@ export function ProfilePage() {
                       </FormItem>
                     )}
                   />
-                  <FormField
-                    control={infoForm.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>邮箱</FormLabel>
-                        <FormControl>
-                          <Input placeholder="you@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                   <div className="space-y-2">
                     <Label>性别</Label>
                     <div className="flex gap-3">

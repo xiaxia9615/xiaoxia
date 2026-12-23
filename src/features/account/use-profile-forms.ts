@@ -9,7 +9,6 @@ import { toast } from "sonner";
 
 const profileSchema = z.object({
   nickname: z.string().min(1, "昵称不能为空").max(20, "昵称最长 20 字"),
-  email: z.string().email("邮箱格式不正确").optional().or(z.literal("")),
   sex: z.union([z.literal(0), z.literal(1), z.literal(2)]),
   birthday: z.string().optional().or(z.literal("")),
 });
@@ -39,7 +38,6 @@ export function useProfileForms() {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       nickname: user?.nickname ?? "",
-      email: user?.email ?? "",
       sex: initialSex,
       birthday: user?.birthday ?? "",
     },
