@@ -8,7 +8,7 @@
 [![PHP](https://img.shields.io/badge/PHP-8.5-777bb4?style=flat-square)](https://www.php.net/)
 [![Laravel](https://img.shields.io/badge/Laravel-13.46-ff2d20?style=flat-square)](https://laravel.com/)
 [![React](https://img.shields.io/badge/React-19-61dafb?style=flat-square)](https://react.dev/)
-[![Tests](https://img.shields.io/badge/tests-229%20passed-brightgreen?style=flat-square)](#质量保障)
+[![Tests](https://img.shields.io/badge/tests-271%20passed-brightgreen?style=flat-square)](#质量保障)
 [![License](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue?style=flat-square)](./LICENSE)
 
 **在线访问：** https://xiaoxia.ren

@@ -1,6 +1,6 @@
 # 已知问题清单
 
-> 最后更新：2026-12-12 | 关联文档：`docs/progress.md`、`docs/tech-debt.md`
+> 最后更新：2026-12-16 | 关联文档：`docs/progress.md`、`docs/tech-debt.md`
 > 本文档只记录**当前未修复**的问题；已修复项请查 `docs/tech-debt.md` 的「已修复」章节，避免同一问题两处描述不一致。
 
 ## 使用说明
@@ -81,7 +81,7 @@
 | 现象 | `src/features/account/use-profile-forms.ts` 中 `onSubmitProfile` / `onSubmitPassword` 为空实现，受 `AUTH_FEATURES` 开关控制；后端对应 API 亦未对接 |
 | 影响 | 用户无法修改资料与密码，属基础账号功能缺失 |
 | 证据 | `docs/progress.md` 「个人资料功能」三项均未勾选；`src/features/account/use-profile-forms.ts` |
-| 状态 | `待处理` |
+| 状态 | `已解决 2026-12-16`（前后端逻辑已确认完整，此前为误判） |
 | 建议 | 明确是「本期不做」还是「漏做」；若不做，前端对应入口应隐藏而非留空壳 |
 
 ### ~~KI-P1-03 重置密码弹窗为空实现~~（✅ 已解决 2026-12-16：发码接口 + 弹窗表单 + 5 个测试）

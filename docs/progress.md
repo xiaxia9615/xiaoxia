@@ -1,18 +1,18 @@
 # 项目开发进度看板
 
-> 最后更新：2026-12-16 | 状态：前后端联调排雷完成（鉴权/参数/图片路径/购物车下单全修复），全站图片域名拼接统一至 resolveImageUrl，21 目录 / 18 模块注册
+> 最后更新：2026-12-16 | 状态：前后端联调排雷完成（鉴权/参数/图片路径/购物车下单全修复），全站图片域名拼接统一至 resolveImageUrl，21 目录 / 21 模块注册
 
 ## 📊 核心数据
 
 | 维度 | 状态 | 说明 |
 |---|---|---|
-| 测试基线 | **268 passed / 935 断言** | 全绿，含新增的订单状态契约测试 | 全绿；本仓库历史删除 16 个 Admin/Blade 测试文件（`b906a59`/`6e17c32`/`febedeb`），上一版看板记录的 236 已不适用 |
+| 测试基线 | **271 passed / 941 断言** | 全绿，含新增的订单状态契约测试 | 全绿；本仓库历史删除 16 个 Admin/Blade 测试文件（`b906a59`/`6e17c32`/`febedeb`），上一版看板记录的 236 已不适用 |
 | CI/CD | 已上线且持续转绿 | GitHub Actions（PHP 8.5 + MySQL 8.0 + Redis 7），tsc 作为唯一强类型安全网 |
-| 架构守卫 | 6 规则 + 12 路由预算 | 模块边界 + 防裸查 + 防绕过 WalletService + 路由体积/提交逻辑（`check-architecture.mjs`）；当前 `src/routes/admin/skills.tsx` 待迁移 |
+| 架构守卫 | 6 规则 + 12 路由预算 | 模块边界 + 防裸查 + 防绕过 WalletService + 路由体积/提交逻辑（`check-architecture.mjs`）；`src/routes/admin/skills.tsx` 已降至 6 行，预算 40，已达标 |
 | 静态分析 | Larastan 0 errors + Pint 0 issues | 已接入 |
 | 前端质量 | typecheck 0 errors + build 通过 | tsc --noEmit + Vite 构建 |
-| 模块数 | **21 个目录 / 18 个注册** | app/Modules/ 下 21 个目录；config/modules.php list 注册 18 个（含 ServiceProvider）；Goods/Favor/Aftersale 仅有 Http/Controllers 目录，无 ServiceProvider，未纳入 list |
-| 路由总数 | 111 条（`artisan route:list --json` 口径） | 含 Admin JSON API + API + SPA 兜底 |
+| 模块数 | **21 个目录 / 21 个注册** | app/Modules/ 下 21 个目录；config/modules.php list 注册 21 个，全部已注册 |
+| 路由总数 | 138 条（`artisan route:list --json` 口径） | 含 Admin JSON API + API + SPA 兜底 |
 | Git 远程 | origin → Gitee + GitHub 双推 | 私有化仓库 |
 | Git HEAD | `06869bd` | test(favor, goods): 补全 Favor / Goods 模块测试，关闭 KI-P1-04 |
 
@@ -67,10 +67,10 @@
 | checkout | checkout-page | use-place-order | ✅ 含虚拟商品逻辑 |
 | order | orders-page, order-detail-page, aftersales-page | useOrders, useOrderDetail, useAftersales | ✅ 完整 |
 | payment | pay-qr-dialog, pay-self-check-page | usePaySelfCheck | ✅ 支付宝二维码 + 轮询 + 主动查单 |
-| account | login-page, messages-page, profile-page, reset-password-dialog, auth.callback | use-auth-forms, use-address-book, use-messages, use-profile-forms, use-require-login | ✅ 登录/回调/微信静默登录完整，资料编辑/改密/重置密码为空实现 |
+| account | login-page, messages-page, profile-page, reset-password-dialog, auth.callback | use-auth-forms, use-address-book, use-messages, use-profile-forms, use-require-login | ✅ 登录/回调/微信静默登录完整，资料编辑/改密/重置密码完整（2026-12-16 复核） |
 | assistant | — | useChat | ✅ 本地关键词规则匹配（非 LLM） |
 | article | — | — | ✅ 完整 |
-| admin | AdminShell, AdminPageLayout, DataTable, Pagination, StatusBadge, crt-overlay | — | ✅ 14 模块真实数据 |
+| admin | AdminShell, AdminPageLayout, DataTable, Pagination, StatusBadge, crt-overlay | — | ✅ 16 个页面真实数据（与 README 一致） |
 | source-export | source-export-page | — | ⚠️ 临时工具页 |
 
 ## 📋 路由结构
@@ -89,10 +89,10 @@
 - [x] 登录页第三方登录入口（GitHub/微信/支付宝 OAuth 跳转）
 - [ ] 登录页细节打磨与实测（需 .env 配置真实短信密钥）
 
-### 个人资料功能
-- [ ] `use-profile-forms.ts` 中 onSubmitProfile / onSubmitPassword 提交逻辑为空实现（受 AUTH_FEATURES 开关控制）
-- [ ] `reset-password-dialog.tsx` 重置密码功能为空实现
-- [ ] 后端对应 API 对接
+### 个人资料功能（✅ 2026-12-16 复核：前后端均已实现）
+- [x] `use-profile-forms.ts` 中 onSubmitProfile / onSubmitPassword 已对接 updateUserProfile / changePassword
+- [x] `reset-password-dialog.tsx` 重置密码已实现（发码 + 重置）
+- [x] 后端 API 已存在（`user/profile`、`user/password`、`user/reset-password/*`）
 
 ### P0 · 支付接入
 - [ ] 真实微信支付渠道接入（`WechatPayGateway.php` 骨架已存在，需商户资质）
