@@ -25,6 +25,7 @@ export function Header() {
     { to: "/products", label: t("nav.products") },
     { to: "/articles", label: t("nav.content") },
     { to: "/assistant", label: t("nav.ai") },
+    { to: "/skills", label: "技能" },
   ];
 
   return (
