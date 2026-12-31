@@ -14,7 +14,7 @@ export function SkillPage() {
           </p>
           <h1 className="mt-2 font-display text-3xl font-semibold text-foreground">技能与工具</h1>
           <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-            独立开发的 Agent Skill：可用于代码评审与 CI 门禁。交易在支付宝 SkillPay 完成，本站仅展示。
+            独立开发的 Agent Skill：可用于代码评审与 CI 门禁。付费款交易在支付宝 SkillPay 完成，免费款开源在 GitHub。
           </p>
         </header>
 
