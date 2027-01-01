@@ -26,7 +26,7 @@ export const SKILL_SHOWCASE: SkillShowcaseItem[] = [
     ],
     priceLabel: "¥29 买断",
     status: "paid",
-    tradeNote: "暂未开放购买，仅展示技能说明；免费开源款见 GitHub。",
+    tradeNote: "暂未开放购买，仅展示技能说明；免费开源款见 Gitee。",
     primaryAction: {
       label: "暂未开放购买（仅展示）",
       href: "/skills",
@@ -46,8 +46,8 @@ export const SKILL_SHOWCASE: SkillShowcaseItem[] = [
     priceLabel: "免费开源",
     status: "free",
     primaryAction: {
-      label: "查看 GitHub 仓库",
-      href: "https://github.com/xiaxia9615/laravel-bug-style-review",
+      label: "查看 Gitee 仓库",
+      href: "https://gitee.com/yang-satan-satan/laravel-bug-style-review",
     },
   },
 ];
