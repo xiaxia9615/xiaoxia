@@ -26,10 +26,10 @@ export const SKILL_SHOWCASE: SkillShowcaseItem[] = [
     ],
     priceLabel: "¥29 买断",
     status: "paid",
-    tradeNote: "交易在支付宝 SkillPay 完成，本站仅展示。",
+    tradeNote: "暂未开放购买，仅展示技能说明；免费开源款见 GitHub。",
     primaryAction: {
-      label: "在支付宝 SkillPay 购买",
-      href: "https://skillpay.alipay.com/cli-auth?mode=product&merchantId=2088322026507546&productId=P0806000219846563&deviceId=183366698364470967271911428562459431992&pairingRef=sp2_11e372b5-3d3e-1637-f0d0-a1a178930b39.193a7f043690da93b6899f3df82b9713",
+      label: "暂未开放购买（仅展示）",
+      href: "/skills",
     },
   },
   {
